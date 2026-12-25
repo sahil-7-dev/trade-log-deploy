@@ -7,7 +7,7 @@
     "build": "node scripts/build.js",
     "dev": "npx serve public -l 3000",
     "start": "npx serve public -l 3000",
-    "test": "node tests/bybit-sync.test.js",
+    "test": "node tests/bybit-sync.test.js && node tests/binance-sync.test.js && node tests/keep-alive.test.js",
     "test:e2e": "node tests/run-e2e.js smoke.js && node tests/run-e2e.js pre-migration.js",
     "test:sql": "node tests/sql-migration.test.mjs"
   },

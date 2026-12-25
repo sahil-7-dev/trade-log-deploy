@@ -39,12 +39,12 @@ function goalsHtml() {
   return [
     g.target
       ? meter({ label: 'This month', valueText: `${money(g.monthPnl)} <span class="muted">/ ${fmtMoney(g.target)}</span>`, pct: g.monthPnl / g.target * 100, cls: 'pos',
-          sub: g.monthPnl >= g.target ? '🎯 Target reached' : `${Math.max(0, g.monthPnl / g.target * 100).toFixed(0)}% of monthly target` })
+          sub: g.monthPnl >= g.target ? 'Target reached' : `${Math.max(0, g.monthPnl / g.target * 100).toFixed(0)}% of monthly target` })
       : meter({ label: 'This month', valueText: money(g.monthPnl), pct: 0, sub: 'No monthly target — set one in Settings' }),
     g.limit
       ? meter({ label: 'Today', valueText: `${money(g.todayPnl)} <span class="muted">/ −${fmtMoney(g.limit)}</span>`, pct: g.todayPnl < 0 ? -g.todayPnl / g.limit * 100 : 0,
           cls: g.todayPnl <= -g.limit ? 'neg' : -g.todayPnl > g.limit * 0.6 ? 'warn' : 'neg',
-          sub: g.todayPnl <= -g.limit ? '⛔ Daily loss limit reached' : g.todayPnl < 0 ? `${(-g.todayPnl / g.limit * 100).toFixed(0)}% of daily loss limit used` : 'In profit today' })
+          sub: g.todayPnl <= -g.limit ? 'Daily loss limit reached' : g.todayPnl < 0 ? `${(-g.todayPnl / g.limit * 100).toFixed(0)}% of daily loss limit used` : g.todayPnl > 0 ? 'In profit today' : 'Nothing lost today' })
       : meter({ label: 'Today', valueText: money(g.todayPnl), pct: 0, sub: 'No daily loss limit set' }),
     `<div class="meter"><div class="meter-head"><span>Risk per trade</span><span class="num">${g.riskPct ? g.riskPct + '%' : '—'}</span></div>
       <div class="goal-sub">${g.riskPct && tradingBalance > 0 ? `= ${fmtMoney(tradingBalance * g.riskPct / 100)} at your current balance` : 'Set it in Settings — used by the position-size calculator'}</div></div>`,

@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// Settings page: goals & limits, Bybit sync, display, your data, account and
+// Settings page: goals & limits, exchanges, display, your data, account and
 // database status. The form refills on open and when data loads — but never
 // once you've started editing it, so a price refresh can't wipe your typing.
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('settings', {
-  title: 'Settings', subtitle: 'Goals, limits, sync, display and your data', icon: '⚙', section: 'Tools', order: 40,
+  title: 'Settings', subtitle: 'Goals, limits, sync, display and your data', icon: 'settings', section: 'Tools', order: 40,
   // Re-renders (data loaded, price refresh) refill the form only while you
   // haven't started editing it — typing is never overwritten.
   render: () => { if (!settingsDirty) fillSettingsForm(); else renderSettingsStatus(); },
@@ -36,8 +36,10 @@ function fillSettingsForm() {
   renderFeeExample();
   const auto = document.getElementById('set-autosync');
   if (auto) auto.checked = PREFS.autoSync !== false;
-  const compact = document.getElementById('set-compact');
-  if (compact) compact.checked = document.body.classList.contains('sidebar-collapsed');
+  renderExchangeList();
+  syncThemeControls();
+  const summary = document.getElementById('set-summary-collapsed');
+  if (summary) summary.checked = document.body.classList.contains('summary-collapsed');
   const hide = document.getElementById('set-hide-balances');
   if (hide) hide.checked = balanceHidden;
   renderSettingsStatus();
@@ -46,12 +48,13 @@ function fillSettingsForm() {
 // Read-only status bits — safe to refresh any time
 function renderSettingsStatus() {
   setText('set-fx', `1 USD = ₹${USD_INR.toFixed(2)}${localStorage.getItem('fx_usd_inr_date') ? ' · ECB rate of ' + localStorage.getItem('fx_usd_inr_date') : ''}`);
-  setText('set-sync-status', lastBybitSync
-    ? `Last synced ${lastBybitSync.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${autoSyncUnavailable ? ' · auto-sync unavailable here' : ''}`
-    : autoSyncUnavailable ? 'Sync isn\'t available here (no server function / Bybit keys)' : 'Not synced yet this session');
+  setText('set-sync-status', lastSync
+    ? `Last synced ${lastSync.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${autoSyncUnavailable ? ' · auto-sync unavailable here' : ''}`
+    : autoSyncUnavailable ? 'Sync isn\'t available here (no server function / exchange keys)' : 'Not synced yet this session');
+  renderExchangeStatus();
   setHtml('set-db-status', isDemoMode ? '<span class="muted">Demo mode</span>'
-    : DB_READY ? '<span class="green">✓ Up to date</span>'
-    : '<span class="amber">⚠ Needs <code>sql/migrations/2026-10-26-features.sql</code></span>');
+    : DB_READY ? '<span class="green">Up to date</span>'
+    : '<span class="amber">Needs <code>sql/migrations/2026-10-26-features.sql</code></span>');
   setText('set-account-email', isDemoMode ? 'Demo mode — not signed in' : (currentUser && currentUser.email) || '—');
   document.querySelectorAll('#page-settings [data-currency]').forEach(b => b.classList.toggle('active', b.dataset.currency === currency));
 }
@@ -74,15 +77,15 @@ async function saveSettings() {
     feeBuyPct: feeBuy,
     feeSellPct: feeSell,
     autoSync: document.getElementById('set-autosync').checked,
+    exchanges: exchangePrefsFromForm(),
   };
   const saved = await saveUserSettings();
   settingsDirty = false;
-  if (PREFS.autoSync) { autoSyncUnavailable = false; startBybitAutoSync(); } else stopBybitAutoSync();
+  if (PREFS.autoSync) { autoSyncUnavailable = false; startAutoSync(); } else stopAutoSync();
   renderAll();
   if (saved) toast('Settings saved ✓'); // otherwise saveUserSettings already said why
 }
 
 ACTIONS['open-settings'] = () => openSettings();
 ACTIONS['save-settings'] = () => saveSettings();
-CHANGE_HANDLERS['set-compact'] = el => toggleSidebarCollapsed(el.checked);
 CHANGE_HANDLERS['set-hide-balances'] = el => { if (el.checked !== balanceHidden) toggleBalanceVisibility(); };

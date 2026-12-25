@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('query', {
-  title: 'Query Builder', subtitle: 'Filter trades with conditions', icon: '⌖', section: 'Tools', order: 32,
+  title: 'Query Builder', subtitle: 'Filter trades with conditions', icon: 'query', section: 'Tools', order: 32, path: 'query-builder',
   // after trades change, refresh results that are already on screen
   render: () => { if (document.getElementById('query-results')?.style.display === 'block') runQuery(); },
 });
@@ -51,7 +51,7 @@ function renderConditions() {
   const wrap = document.getElementById('conditions-wrap');
   if (!wrap) return;
   if (conditions.length === 0) {
-    wrap.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">No filters — click "+ Add Filter" or choose a Quick Filter above</div>`;
+    wrap.innerHTML = `<div class="hero-empty">No filters yet. Add one, or pick a quick filter above.</div>`;
     return;
   }
   wrap.innerHTML = conditions.map((c, idx) => {
@@ -67,11 +67,11 @@ function renderConditions() {
       valHtml = `<input type="${field.type === 'number' ? 'number' : 'text'}" value="${esc(c.val)}" placeholder="value" data-action="update-cond" data-cond-id="${c.id}" data-cond-field="val" style="width:100px">`;
     }
     return `<div class="condition-row">
-      ${idx > 0 ? `<span class="logic-badge">AND</span>` : '<span style="font-family:var(--mono);font-size:9px;color:var(--muted);min-width:32px">WHERE</span>'}
+      ${idx > 0 ? `<span class="logic-badge">And</span>` : '<span class="logic-badge">Where</span>'}
       <select data-action="update-cond" data-cond-id="${c.id}" data-cond-field="field">${fieldHtml}</select>
       <select data-action="update-cond" data-cond-id="${c.id}" data-cond-field="op">${opsHtml}</select>
       ${valHtml}
-      <button class="remove-cond" data-action="remove-condition" data-cond-id="${c.id}">✕</button>
+      <button class="remove-cond" data-action="remove-condition" data-cond-id="${c.id}" aria-label="Remove this filter">${icon('x')}</button>
     </div>`;
   }).join('');
 }
@@ -160,10 +160,10 @@ function runQuery() {
   const tbody = document.getElementById('query-results-body');
   tbody.innerHTML = results.length === 0
     ? `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted)">No trades match this query</td></tr>`
-    : results.map(t => `<tr>
-        <td class="mono" style="color:var(--muted)">${esc(t.date)}</td>
+    : results.map(t => `<tr${t.status === 'Open' ? ' class="is-open"' : ''}>
+        <td class="mono">${esc(t.date)}</td>
         <td style="font-weight:600">${esc(t.symbol)}</td>
-        <td><span style="font-size:10px;color:var(--muted)">${esc(t.type)}</span></td>
+        <td class="muted">${esc(t.type)}</td>
         <td><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${esc(t.dir)}</span></td>
         <td class="mono">${fmtPx(t.entry)}</td>
         <td class="mono">${t.exit != null ? fmtPx(t.exit) : '<span style="color:var(--amber)">Open</span>'}</td>

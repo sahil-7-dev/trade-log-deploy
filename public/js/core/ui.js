@@ -29,7 +29,7 @@ function confirmDialog({ title = 'Are you sure?', message = '', confirmText = 'C
     overlay.innerHTML = `
       <div class="modal" style="width:400px">
         <div class="modal-title" id="confirm-title"></div>
-        <div id="confirm-message" style="font-size:12px;color:var(--muted);line-height:1.6;white-space:pre-line"></div>
+        <div id="confirm-message" style="font-size:13.5px;color:var(--muted);line-height:1.6;white-space:pre-line"></div>
         <div class="modal-actions">
           <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
           <button class="btn btn-primary" id="confirm-ok">Confirm</button>

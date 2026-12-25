@@ -1,105 +1,143 @@
 <!-- TRADE MODAL -->
 <div class="modal-overlay" id="trade-modal">
-  <div class="modal">
-    <div class="modal-title" id="trade-modal-title">Log New Trade</div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label">Symbol</label>
-        <input class="form-input" placeholder="BTC/USDT, EUR/USD, AAPL…" id="t-symbol">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Asset Type</label>
-        <select class="form-select" id="t-type">
-          <option>Crypto</option><option>Forex</option><option>Stocks</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Direction</label>
-        <select class="form-select" id="t-dir">
-          <option>Long</option><option>Short</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Date</label>
-        <input class="form-input" type="date" id="t-date">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Entry Price</label>
-        <input class="form-input" type="number" placeholder="0.00" id="t-entry">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Exit Price</label>
-        <input class="form-input" type="number" placeholder="Leave blank if open" id="t-exit">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Position Size ($)</label>
-        <input class="form-input" type="number" placeholder="0.00" id="t-size">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Stop Loss</label>
-        <input class="form-input" type="number" placeholder="0.00" id="t-sl">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Take Profit</label>
-        <input class="form-input" type="number" placeholder="0.00" id="t-tp">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Setup / Strategy</label>
-        <input class="form-input" placeholder="Breakout, EMA cross…" id="t-setup" list="setup-suggestions">
-        <datalist id="setup-suggestions"></datalist>
-      </div>
-      <div class="form-group needs-db" id="t-buy-fee-group">
-        <label class="form-label" for="t-buy-fee">Buy fee ($)</label>
-        <input class="form-input" type="number" step="0.01" placeholder="0.00" id="t-buy-fee">
-      </div>
-      <div class="form-group needs-db" id="t-sell-fee-group">
-        <label class="form-label" for="t-sell-fee">Sell fee ($)</label>
-        <input class="form-input" type="number" step="0.01" placeholder="0.00" id="t-sell-fee">
-      </div>
-      <div class="form-group needs-db" id="t-fees-group">
-        <label class="form-label" for="t-fees">Fees ($)</label>
-        <input class="form-input" type="number" placeholder="0.00 — exchange + funding" id="t-fees">
-      </div>
-      <div class="needs-db fee-hint" id="t-fee-hint" style="grid-column:1 / -1;font-size:11px;color:var(--muted);margin-top:-6px"></div>
-      <div class="form-group needs-db">
-        <label class="form-label">Opened at</label>
-        <input class="form-input" type="datetime-local" id="t-opened-at">
-      </div>
-      <div class="form-group needs-db">
-        <label class="form-label">Closed at <span style="text-transform:none;letter-spacing:0">(if closed)</span></label>
-        <input class="form-input" type="datetime-local" id="t-closed-at">
-      </div>
-      <div class="form-group needs-db">
-        <label class="form-label">Followed my plan?</label>
-        <select class="form-select" id="t-followed">
-          <option value="">—</option><option value="true">Yes</option><option value="false">No</option>
-        </select>
-      </div>
-      <div class="form-group needs-db">
-        <label class="form-label">Emotion</label>
-        <select class="form-select" id="t-emotion">
-          <option value="">—</option>
-          <option>Calm</option><option>Confident</option><option>Patient</option>
-          <option>FOMO</option><option>Fearful</option><option>Greedy</option>
-          <option>Impatient</option><option>Revenge</option><option>Bored</option><option>Tired</option>
-        </select>
-      </div>
-      <div class="form-group full needs-db">
-        <label class="form-label">Mistakes <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(comma separated)</span></label>
-        <input class="form-input" placeholder="Moved stop loss, Chased entry, Oversized, Early exit, No plan…" id="t-mistakes">
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Tags <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(comma separated)</span></label>
-        <input class="form-input" placeholder="scalp, swing, breakout, revenge…" id="t-tags">
-      </div>
-      <div class="form-group full">
-        <label class="form-label">Notes</label>
-        <textarea class="form-textarea" id="t-notes" placeholder="What was your reasoning? What happened?"></textarea>
-      </div>
+  <div class="modal form-modal" role="dialog" aria-modal="true" aria-labelledby="trade-modal-title">
+    <div class="modal-head">
+      <div class="modal-title" id="trade-modal-title">Log new trade</div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="trade-modal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <div class="modal-actions">
+
+    <div class="modal-body">
+      <!-- Direction: big tabs (they drive the hidden select the form code reads) -->
+      <div class="seg-tabs seg-lg" data-for="t-dir" role="group" aria-label="Direction">
+        <button type="button" class="seg-long" data-action="seg-pick" data-value="Long">Long</button>
+        <button type="button" class="seg-short" data-action="seg-pick" data-value="Short">Short</button>
+      </div>
+      <select class="seg-native" id="t-dir" hidden><option>Long</option><option>Short</option></select>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="t-symbol">Symbol</label>
+          <input class="form-input" placeholder="BTC/USDT, EUR/USD, AAPL…" id="t-symbol" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="t-date">Date</label>
+          <input class="form-input" type="date" id="t-date">
+        </div>
+        <div class="form-group full">
+          <span class="form-label">Asset type</span>
+          <div class="seg-tabs seg-chips" data-for="t-type" role="group" aria-label="Asset type">
+            <button type="button" data-action="seg-pick" data-value="Crypto">Crypto</button>
+            <button type="button" data-action="seg-pick" data-value="Forex">Forex</button>
+            <button type="button" data-action="seg-pick" data-value="Stocks">Stocks</button>
+          </div>
+          <select class="seg-native" id="t-type" hidden><option>Crypto</option><option>Forex</option><option>Stocks</option></select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Prices</div>
+        <div class="form-grid pairs">
+          <div class="form-group">
+            <label class="form-label" for="t-entry">Entry price</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-entry"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="t-exit">Exit price <span class="form-hint">blank if open</span></label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-exit"></div>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="t-size">Position size</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-size"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="t-sl">Stop loss</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-sl"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="t-tp">Take profit</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-tp"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live summary (js/features/form-ui.js) -->
+      <div class="form-summary" id="t-summary" aria-live="polite"></div>
+
+      <div class="form-section needs-db">
+        <div class="form-section-title">Fees</div>
+        <div class="form-grid pairs">
+          <div class="form-group needs-db" id="t-buy-fee-group">
+            <label class="form-label" for="t-buy-fee">Buy fee</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" step="0.01" placeholder="0.00" id="t-buy-fee"></div>
+          </div>
+          <div class="form-group needs-db" id="t-sell-fee-group">
+            <label class="form-label" for="t-sell-fee">Sell fee</label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" step="0.01" placeholder="0.00" id="t-sell-fee"></div>
+          </div>
+          <div class="form-group full needs-db" id="t-fees-group">
+            <label class="form-label" for="t-fees">Fees <span class="form-hint">exchange + funding</span></label>
+            <div class="input-affix"><span>$</span><input class="form-input" type="number" placeholder="0.00" id="t-fees"></div>
+          </div>
+          <div class="needs-db fee-hint form-hint-row" id="t-fee-hint"></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="t-setup">Setup / strategy</label>
+            <input class="form-input" placeholder="Breakout, EMA cross…" id="t-setup" list="setup-suggestions">
+            <datalist id="setup-suggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="t-tags">Tags <span class="form-hint">comma separated</span></label>
+            <input class="form-input" placeholder="scalp, swing, breakout…" id="t-tags">
+          </div>
+        </div>
+      </div>
+
+      <!-- Journal: folded away; opens by itself when the trade has journal data -->
+      <details class="form-more" id="t-journal">
+        <summary>Journal &amp; notes</summary>
+        <div class="form-grid">
+          <div class="form-group needs-db">
+            <label class="form-label" for="t-opened-at">Opened at</label>
+            <input class="form-input" type="datetime-local" id="t-opened-at">
+          </div>
+          <div class="form-group needs-db">
+            <label class="form-label" for="t-closed-at">Closed at <span class="form-hint">if closed</span></label>
+            <input class="form-input" type="datetime-local" id="t-closed-at">
+          </div>
+          <div class="form-group needs-db">
+            <label class="form-label" for="t-followed">Followed my plan?</label>
+            <select class="form-select" id="t-followed">
+              <option value="">—</option><option value="true">Yes</option><option value="false">No</option>
+            </select>
+          </div>
+          <div class="form-group needs-db">
+            <label class="form-label" for="t-emotion">Emotion</label>
+            <select class="form-select" id="t-emotion">
+              <option value="">—</option>
+              <option>Calm</option><option>Confident</option><option>Patient</option>
+              <option>FOMO</option><option>Fearful</option><option>Greedy</option>
+              <option>Impatient</option><option>Revenge</option><option>Bored</option><option>Tired</option>
+            </select>
+          </div>
+          <div class="form-group full needs-db">
+            <label class="form-label" for="t-mistakes">Mistakes <span class="form-hint">comma separated</span></label>
+            <input class="form-input" placeholder="Moved stop loss, Chased entry, Oversized, Early exit…" id="t-mistakes">
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="t-notes">Notes</label>
+            <textarea class="form-textarea" id="t-notes" placeholder="What was your reasoning? What happened?"></textarea>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="modal-foot">
       <button class="btn btn-ghost" data-action="close-modal" data-modal="trade-modal">Cancel</button>
-      <button class="btn btn-primary" id="log-trade-btn" data-action="save-trade">Log Trade</button>
+      <button class="btn btn-primary" id="log-trade-btn" data-action="save-trade">Log trade</button>
     </div>
     <input type="hidden" id="t-edit-id">
   </div>

@@ -15,7 +15,7 @@ function toggleBalanceVisibility() {
 function applyBalanceVisibility() {
   document.body.classList.toggle('balance-hidden', balanceHidden);
   const btn = document.getElementById('hide-balance-btn');
-  if (btn) btn.textContent = balanceHidden ? '🙈' : '👁';
+  if (btn) { btn.innerHTML = icon(balanceHidden ? 'eye-off' : 'eye'); btn.setAttribute('aria-pressed', String(balanceHidden)); }
 }
 
 // ─── SECURITY HELPERS ─────────────────────────────────────────────────────────
@@ -92,7 +92,11 @@ function localToday() {
 
 
 // ─── MODAL ────────────────────────────────────────────────────────────────────
-function openModal(id) { document.getElementById(id).classList.add('open'); }
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.classList.add('open');
+  if (typeof syncModalUi === 'function') syncModalUi(el); // tabs, summary, folds (features/form-ui.js)
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // Click on the dimmed backdrop closes a modal (delegated: modals load after start-up)
@@ -112,3 +116,14 @@ function safeLocalSet(key, value) {
   }
 }
 
+
+// ─── EXCHANGES ────────────────────────────────────────────────────────────────
+// Exchanges the sync can read (api/_exchanges.js has the server side). A
+// trade's `source` is one of these ids when an exchange sync wrote it.
+const EXCHANGES = [{ id: 'bybit', name: 'Bybit' }, { id: 'binance', name: 'Binance' }];
+const exchangeName = id => (EXCHANGES.find(x => x.id === id) || {}).name || id;
+const isExchangeSource = src => EXCHANGES.some(x => x.id === src);
+function sourceLabel(src) {
+  if (isExchangeSource(src)) return `${exchangeName(src)} sync`;
+  return src === 'import' ? 'CSV import' : 'Manual';
+}

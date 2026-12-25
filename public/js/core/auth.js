@@ -9,7 +9,7 @@ function showAuthScreen() {
 }
 function showAppShell() {
   document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('app-shell').style.display = 'flex';
+  document.getElementById('app-shell').style.display = '';
 }
 
 function enterDemoMode() {
@@ -208,10 +208,10 @@ async function sbSignOut() {
   FUNDS = []; SNAPSHOTS = []; PREFS = {}; DB_READY = false; prefsLoaded = false; LEDGER_READY = false; FEE_SPLIT_READY = false;
   balanceOffsets = { trading: 0, cash: 0 };
   profileName = ''; profilePhoto = null;
-  if (typeof stopBybitAutoSync === 'function') stopBybitAutoSync();
+  if (typeof stopAutoSync === 'function') stopAutoSync();
   // nothing of this account may carry over to the next one on this browser
   snapshotSavedFor = null; lastPriceUpdate = null;
-  autoSyncUnavailable = false; lastBybitSync = null;
+  autoSyncUnavailable = false; lastSync = null; lastSyncResults = {}; linkedExchanges = null;
   Object.keys(livePrices).forEach(k => delete livePrices[k]);
   try { renderAll(); } catch (e) { /* the app is hidden behind the sign-in screen */ }
   showAuthScreen();

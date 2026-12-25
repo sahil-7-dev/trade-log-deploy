@@ -10,6 +10,8 @@
 
 ### Verify the schema
 
+> **Free plan:** Supabase pauses a project after about 7 quiet days. `api/keep-alive.js` prevents that by writing one tiny row six times a day (schedule in `vercel.json`). `schema.sql` already includes what it needs; an existing database needs `sql/migrations/2026-12-25-keep-awake.sql`. Check it at `https://<your-site>/api/keep-alive`.
+
 Go to **Table Editor** in Supabase — you should see four tables: `trades`, `investments`, `profiles`, and `user_settings`, all empty.
 
 ### Already have `trades`/`investments` set up?
@@ -126,7 +128,7 @@ No build step needed — it's plain HTML/CSS/JS.
 npm run dev
 ```
 
-Or just open `public/index.html` directly in a browser (some browsers block `fetch` from `file://` URLs — using `npm run dev` avoids this).
+The landing page opens at `http://localhost:3000` and the app at `http://localhost:3000/app`. Opening the files straight from disk (`file://`) doesn't work — browsers block the page files from loading — so use `npm run dev` (or any static server — with VS Code Live Server open `public/index.html` or `public/app.html`).
 
 ## 6. Create your account
 

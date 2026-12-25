@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('analytics', {
-  title: 'Performance', subtitle: 'Where your P&L comes from', icon: '◈', section: 'Trading', order: 3,
+  title: 'Performance', subtitle: 'Where your P&L comes from', icon: 'performance', section: 'Trading', order: 3, path: 'performance',
   render: renderPerformancePage,
 });
 

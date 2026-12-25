@@ -12,8 +12,8 @@ function setTradeJournalFieldsVisible() {
 
 // prefill: optional values from the position-size calculator
 function openAddTrade(prefill = {}) {
-  document.getElementById('trade-modal-title').textContent = 'Log New Trade';
-  document.getElementById('log-trade-btn').textContent = 'Log Trade';
+  document.getElementById('trade-modal-title').textContent = 'Log new trade';
+  document.getElementById('log-trade-btn').textContent = 'Log trade';
   document.getElementById('t-edit-id').value = '';
   ['t-symbol','t-entry','t-exit','t-size','t-sl','t-tp','t-setup','t-notes','t-tags', ...TRADE_JOURNAL_FIELDS]
     .forEach(id => document.getElementById(id).value = '');
@@ -37,8 +37,8 @@ function openAddTrade(prefill = {}) {
 function openEditTrade(id) {
   const t = TRADES.find(t => t.id === id);
   if (!t) return;
-  document.getElementById('trade-modal-title').textContent = 'Edit Trade';
-  document.getElementById('log-trade-btn').textContent = 'Save Changes';
+  document.getElementById('trade-modal-title').textContent = 'Edit trade';
+  document.getElementById('log-trade-btn').textContent = 'Save changes';
   document.getElementById('t-edit-id').value = id;
   document.getElementById('t-symbol').value = t.symbol || '';
   document.getElementById('t-type').value = t.type || 'Crypto';
@@ -62,12 +62,12 @@ function openEditTrade(id) {
   document.getElementById('t-mistakes').value = (t.mistakes || []).join(', ');
   setTradeJournalFieldsVisible();
   // Buy / sell fields when this trade's fees are split (or it has none yet);
-  // one total for older or Bybit trades. Saved fees are never recalculated —
+  // one total for older or exchange-synced trades. Saved fees are never recalculated —
   // only the exit-side fee of a still-open trade fills in when you add an exit.
-  const split = FEE_SPLIT_READY && (t.buyFee != null || t.sellFee != null || (!t.fees && t.source !== 'bybit'));
+  const split = FEE_SPLIT_READY && (t.buyFee != null || t.sellFee != null || (!t.fees && !isExchangeSource(t.source)));
   setTradeFeeMode(split);
   ['t-fees', 't-buy-fee', 't-sell-fee'].forEach(id => markFeeAuto(id, false));
-  if (split && t.exit == null && t.source !== 'bybit') {
+  if (split && t.exit == null && !isExchangeSource(t.source)) {
     const exitField = exitSide(t.dir) === 'buy' ? 't-buy-fee' : 't-sell-fee';
     if (!document.getElementById(exitField).value) markFeeAuto(exitField, true);
   }
@@ -211,7 +211,7 @@ async function saveTrade() {
   } catch (e) {
     toast(e.message, 'err');
   }
-  btn.textContent = editId ? 'Save Changes' : 'Log Trade';
+  btn.textContent = editId ? 'Save changes' : 'Log trade';
   btn.disabled = false;
 }
 
@@ -289,7 +289,7 @@ function updateCloseTradePreview() {
   const el = document.getElementById('ct-preview');
   if (!t || !el) return;
   const mode = document.getElementById('ct-mode').value;
-  document.getElementById('ct-amount-group').style.display = mode === 'partial' ? 'block' : 'none';
+  document.getElementById('ct-amount-group').style.display = mode === 'partial' ? '' : 'none';
   refreshCloseFeeDefault(t);
   const plan = readCloseTradePlan(t);
   if (plan.error) { el.textContent = ''; return; }

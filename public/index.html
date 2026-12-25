@@ -3,252 +3,363 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08090c">
-<title>TradeLog — Journal</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- integrity: the browser refuses the file if the CDN ever serves anything else -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<!-- Styles: tokens → base → layout → components → charts → pages; print last -->
+<title>TradeLog — Trading Journal &amp; P&amp;L Analytics for Crypto and Stocks</title>
+<meta name="description" content="TradeLog is a trading journal that shows where your P&amp;L comes from: every trade with fees, win rate, drawdown and risk limits, plus your portfolio and net worth. Syncs with Bybit and Binance.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<!-- canonical / og:url / og:image origin: set from SITE_URL by scripts/build.js -->
+<link rel="canonical" href="https://trade-log-deploy.vercel.app/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- Social previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TradeLog">
+<meta property="og:title" content="TradeLog — know exactly where your P&amp;L comes from">
+<meta property="og:description" content="A trading journal with net P&amp;L after fees, win rate, drawdown, risk limits, portfolio and net worth in one place. Syncs with Bybit and Binance.">
+<meta property="og:url" content="https://trade-log-deploy.vercel.app/">
+<meta property="og:image" content="https://trade-log-deploy.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TradeLog overview: net P&amp;L, win rate and an equity curve">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TradeLog — know exactly where your P&amp;L comes from">
+<meta name="twitter:description" content="Trading journal with net P&amp;L after fees, risk limits, portfolio and net worth. Syncs with Bybit and Binance.">
+<meta name="twitter:image" content="https://trade-log-deploy.vercel.app/og-image.png">
+
+<script src="js/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/charts.css">
-<link rel="stylesheet" href="css/pages.css">
-<link rel="stylesheet" href="css/print.css" media="print">
+<link rel="stylesheet" href="css/landing.css">
+<script src="js/landing.js" defer></script>
+
+<!-- Structured data (not executed — a data block, so the strict CSP allows it) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://trade-log-deploy.vercel.app/#website",
+      "url": "https://trade-log-deploy.vercel.app/",
+      "name": "TradeLog",
+      "description": "Trading journal and P&L analytics for crypto and stocks."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "TradeLog",
+      "url": "https://trade-log-deploy.vercel.app/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Log every trade with fees, see win rate, profit factor, drawdown and risk limits, and track your portfolio and net worth. Syncs trades from Bybit and Binance.",
+      "featureList": [
+        "Trade log with fees and net P&L",
+        "Performance analytics and insights",
+        "Drawdown, daily loss limit and risk per trade",
+        "Portfolio with live crypto prices",
+        "Net worth across trading and investing",
+        "Bybit and Binance sync",
+        "CSV import and export",
+        "USD and INR"
+      ],
+      "screenshot": "https://trade-log-deploy.vercel.app/og-image.png"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where is my trading data stored?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In your own Supabase project (Postgres), not in the browser, so you see the same balances on every device. You can download a full JSON backup at any time." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which exchanges can TradeLog sync with?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Bybit and Binance. Trades, fees and realized P&L come straight from the exchange. Anything else can be imported from a CSV file, with automatic column matching and duplicate skipping." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does TradeLog count fees in my P&L?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every stat, the win/loss split and the trading balance use net P&L after fees. You can set your exchange's buy and sell fee rates once and they are filled in on every trade." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I see my results in Indian rupees?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Switch between USD and INR at any time; amounts are converted with the live ECB exchange rate." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I try it without an account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The live demo opens with sample trades and holdings, and nothing you do in it is saved. Create an account when you want to track your own trades." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
-<body>
+<body class="landing">
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- TOAST -->
-<div id="toast" role="status" aria-live="polite"></div>
-
-<!-- AUTH SCREEN -->
-<div id="auth-screen" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;align-items:center;justify-content:center">
-  <div class="auth-card" style="width:380px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px">
-    <div style="font-family:var(--mono);font-size:20px;font-weight:700;margin-bottom:4px">Trade<span style="color:var(--green)">Log</span></div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:28px;letter-spacing:0.5px">Your personal trading journal</div>
-    <div id="auth-signin-panel" style="display:flex;flex-direction:column;gap:12px">
-      <div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px">Email</div>
-        <input id="auth-email" type="email" placeholder="you@email.com" class="form-input" style="width:100%">
-      </div>
-      <div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;display:flex;justify-content:space-between">
-          <span>Password</span>
-          <button class="link-btn" data-action="forgot-password" style="text-transform:none;letter-spacing:0">Forgot password?</button>
-        </div>
-        <input id="auth-pass" type="password" placeholder="••••••••" class="form-input" style="width:100%">
-      </div>
-      <div id="auth-msg" style="font-size:11px;min-height:16px"></div>
-      <button class="btn btn-primary" data-action="sign-in" style="width:100%;padding:10px">Sign In</button>
-      <button class="btn btn-ghost" data-action="sign-up" style="width:100%;padding:10px">Create Account</button>
-      <button id="back-to-demo-btn" data-action="back-to-demo" style="display:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;padding:4px;text-align:center">← Back to demo</button>
-    </div>
-    <!-- Shown when arriving from a password-reset email link -->
-    <div id="auth-reset-panel" style="display:none;flex-direction:column;gap:12px">
-      <div style="font-size:12px;color:var(--muted)">Choose a new password for your account.</div>
-      <div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px">New password</div>
-        <input id="auth-new-pass" type="password" placeholder="At least 6 characters" class="form-input" style="width:100%">
-      </div>
-      <div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px">Repeat new password</div>
-        <input id="auth-new-pass2" type="password" placeholder="••••••••" class="form-input" style="width:100%">
-      </div>
-      <div id="auth-reset-msg" style="font-size:11px;min-height:16px"></div>
-      <button class="btn btn-primary" data-action="submit-new-password" style="width:100%;padding:10px">Save new password</button>
+<header class="lp-header">
+  <div class="container lp-header-inner">
+    <a class="brand" href="./" aria-label="TradeLog home">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="20" height="20"><path d="M12 46 L25 32 L33 38 L52 18" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">Trade<span>Log</span></span>
+    </a>
+    <nav class="lp-nav" id="lp-nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#pages">What's inside</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lp-actions">
+      <button class="icon-btn theme-btn" type="button" id="lp-theme" aria-label="Switch light or dark theme"><svg class="ico i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg><svg class="ico i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></svg></button>
+      <a class="btn btn-ghost lp-hide-sm" href="app.html">Live demo</a>
+      <a class="btn btn-primary" href="app.html#signin" id="lp-signin">Sign in</a>
+      <button class="icon-btn lp-menu-btn" type="button" id="lp-menu" aria-label="Open menu" aria-controls="lp-nav" aria-expanded="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button>
     </div>
   </div>
-</div>
+</header>
 
-<!-- LOADING BAR -->
-<div id="loading-bar" style="display:none;position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue));z-index:300;animation:loadpulse 1s ease-in-out infinite"></div>
-
-<div id="app-shell" style="display:none" class="app">
-  <div class="sidebar-backdrop" data-action="toggle-sidebar"></div>
-
-  <!-- SIDEBAR — nav items are generated from the page registry (js/core/router.js) -->
-  <aside class="sidebar" aria-label="Main navigation">
-    <div class="logo">
-      <div class="logo-mark" aria-hidden="true">TL</div>
-      <div>
-        <div class="logo-text">Trade<span>Log</span></div>
-        <div class="logo-sub">Journal &amp; analytics</div>
-      </div>
-      <button class="sidebar-collapse" data-action="toggle-sidebar-collapsed" title="Collapse sidebar" aria-label="Collapse sidebar">«</button>
-    </div>
-
-    <div class="currency-toggle" role="group" aria-label="Currency">
-      <button class="active" data-action="set-currency" data-currency="USD">$ USD</button>
-      <button data-action="set-currency" data-currency="INR">₹ INR</button>
-    </div>
-
-    <nav class="nav" id="nav"></nav>
-
-    <div class="sidebar-footer">
-      <div class="total-equity" data-action="show-page" data-page="networth" style="cursor:pointer" title="Open Net Worth">
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <div class="total-equity-label">Net Worth</div>
-          <button id="hide-balance-btn" data-action="toggle-balance" title="Hide/show balances (H)"
-            style="background:none;border:none;cursor:pointer;font-size:13px;padding:2px 4px;border-radius:4px;line-height:1">👁</button>
+<main id="main">
+  <!-- HERO -->
+  <section class="lp-hero">
+    <div class="container lp-hero-inner">
+      <div class="lp-hero-copy">
+        <p class="lp-eyebrow">Trading journal for crypto &amp; stocks</p>
+        <h1>Know exactly where your P&amp;L comes from.</h1>
+        <p class="lp-lead">TradeLog keeps every trade with its fees, then shows your real win rate, drawdown and risk next to your portfolio and net worth. It syncs with Bybit and Binance, so most of it fills itself in.</p>
+        <div class="lp-cta">
+          <a class="btn btn-primary btn-lg" href="app.html">Open the live demo</a>
+          <a class="btn btn-ghost btn-lg" href="app.html#signup">Create an account</a>
         </div>
-        <div class="total-equity-val balance-val" id="sidebar-equity">—</div>
-        <div class="total-equity-change" id="sidebar-change">Loading…</div>
+        <p class="lp-note">The demo needs no sign-up and saves nothing.</p>
       </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px">
-        <button class="btn-open-profile" data-action="open-profile-modal" style="background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;flex-shrink:0;line-height:1" title="Edit profile">◉</button>
-        <div style="flex:1;min-width:0">
-          <div id="sidebar-name" style="font-size:11px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-          <div id="user-email" style="display:none;font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-        </div>
-        <button class="btn-signout" data-action="sign-out" style="background:none;border:none;cursor:pointer;font-size:10px;padding:3px 6px;border-radius:4px;flex-shrink:0">Sign out</button>
-      </div>
-      <div class="sidebar-footer-min"><button class="icon-btn" data-action="open-profile-modal" title="Profile">◉</button></div>
-    </div>
-  </aside>
 
-  <!-- MAIN -->
-  <main class="main">
-    <div id="demo-banner" class="app-banner info" style="display:none">
-      <span>🔍 You're viewing <strong style="color:var(--text)">demo data</strong> — nothing here is saved. Sign in to track your own trades.</span>
-      <button class="btn btn-primary btn-sm" data-action="show-auth-from-demo">Sign In</button>
-    </div>
-    <!-- Shown until sql/migrations/2026-10-26-features.sql has been run -->
-    <div id="migration-banner" class="app-banner warn" style="display:none">
-      <span>⚠ <strong>Database update needed.</strong> Run <code>sql/migrations/2026-10-26-features.sql</code> in Supabase → SQL Editor to turn on funds history, fees, goals, journaling and more. Everything else keeps working.</span>
-    </div>
-    <!-- Daily loss limit reached -->
-    <div id="risk-banner" class="app-banner danger" style="display:none">
-      <span>⛔ <span id="risk-banner-text"></span></span>
-      <button class="btn btn-ghost btn-sm" data-action="show-page" data-page="risk">Risk page</button>
-    </div>
-
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="hamburger-btn" data-action="toggle-sidebar" aria-label="Toggle menu">☰</button>
-        <div>
-          <div class="topbar-title" id="page-title">Overview</div>
-          <div class="topbar-crumb" id="page-crumb"></div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <div class="range-picker" title="Date range for stats, charts and the trade log">
-          <select class="form-select" id="range-select" aria-label="Date range">
-            <option value="all">All time</option>
-            <option value="today">Today</option>
-            <option value="7d">Last 7 days</option>
-            <option value="month">This month</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-            <option value="ytd">Year to date</option>
-            <option value="lastyear">Last year</option>
-            <option value="custom">Custom…</option>
-          </select>
-          <span id="range-custom" style="display:none;gap:4px;align-items:center">
-            <input class="form-input" type="date" id="range-from" aria-label="From">
-            <span style="color:var(--muted)">→</span>
-            <input class="form-input" type="date" id="range-to" aria-label="To">
-          </span>
-        </div>
-        <button class="btn btn-ghost search-btn" data-action="open-command-palette" title="Search pages, actions and trades (Ctrl+K)">
-          <span>⌕ <span class="search-label">Search…</span></span><kbd>Ctrl K</kbd>
-        </button>
-        <button class="btn btn-ghost sync-btn" data-action="sync-bybit" style="font-size:11px" title="Sync Bybit now">⟳ Sync Bybit</button>
-        <span class="last-sync" id="last-sync-label"></span>
-        <div class="menu-wrap">
-          <button class="btn btn-ghost" data-action="toggle-menu" aria-haspopup="menu">+ New ▾</button>
-          <div class="menu" role="menu">
-            <button class="menu-item" data-action="open-add-trade" role="menuitem"><span class="icon">⇄</span>Log trade<kbd>N</kbd></button>
-            <button class="menu-item" data-action="open-add-investment" role="menuitem"><span class="icon">◆</span>Add investment<kbd>I</kbd></button>
-            <div class="menu-sep"></div>
-            <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="deposit" role="menuitem"><span class="icon">＋</span>Deposit<kbd>D</kbd></button>
-            <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="withdraw_bank" role="menuitem"><span class="icon">－</span>Withdraw<kbd>W</kbd></button>
-            <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="transfer" role="menuitem"><span class="icon">⇆</span>Transfer</button>
-            <div class="menu-sep"></div>
-            <button class="menu-item" data-action="open-calculator" role="menuitem"><span class="icon">⊞</span>Position calculator<kbd>C</kbd></button>
-            <button class="menu-item" data-action="open-import" role="menuitem"><span class="icon">↥</span>Import CSV</button>
-            <button class="menu-item" data-action="export-csv" role="menuitem"><span class="icon">↓</span>Export CSV</button>
-            <button class="menu-item" data-action="open-report" role="menuitem"><span class="icon">▤</span>Monthly report</button>
+      <!-- Product preview, drawn in HTML (sample data) -->
+      <figure class="lp-preview" aria-label="Preview of the TradeLog overview with sample data">
+        <div class="lp-preview-bar"><em>Overview · sample data</em></div>
+        <div class="lp-preview-body">
+          <div class="lp-kpis">
+            <div><dt>Net P&amp;L</dt><dd class="up">+$4,812.40</dd></div>
+            <div><dt>Win rate</dt><dd>58.3%</dd></div>
+            <div><dt>Profit factor</dt><dd>1.84</dd></div>
+            <div><dt>Max drawdown</dt><dd class="down">−6.2%</dd></div>
           </div>
+          <div class="lp-chart">
+            <svg viewBox="0 0 400 130" preserveAspectRatio="none" role="img" aria-label="Equity curve rising over time">
+              <defs>
+                <linearGradient id="lp-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0.18"/>
+                  <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,112 L25,104 L50,108 L75,94 L100,97 L125,84 L150,88 L175,72 L200,76 L225,62 L250,66 L275,50 L300,56 L325,40 L350,44 L375,28 L400,20 L400,130 L0,130 Z" fill="url(#lp-fill)"/>
+              <path d="M0,112 L25,104 L50,108 L75,94 L100,97 L125,84 L150,88 L175,72 L200,76 L225,62 L250,66 L275,50 L300,56 L325,40 L350,44 L375,28 L400,20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
+          <table class="lp-table">
+            <thead><tr><th scope="col">Symbol</th><th scope="col">Side</th><th scope="col">Net P&amp;L</th><th scope="col">R</th></tr></thead>
+            <tbody>
+              <tr><td>BTCUSDT</td><td><span class="badge badge-long">Long</span></td><td class="up">+$612.30</td><td>2.4R</td></tr>
+              <tr><td>ETHUSDT</td><td><span class="badge badge-short">Short</span></td><td class="down">−$148.90</td><td>−1.0R</td></tr>
+              <tr><td>SOLUSDT</td><td><span class="badge badge-long">Long</span></td><td class="up">+$305.75</td><td>1.8R</td></tr>
+            </tbody>
+          </table>
         </div>
-        <button class="btn btn-primary" data-action="open-add-trade">+ Log Trade</button>
+      </figure>
+    </div>
+  </section>
+
+  <!-- PROOF STRIP -->
+  <section class="lp-strip" aria-label="Highlights">
+    <div class="container lp-strip-inner">
+      <div><strong>Bybit &amp; Binance</strong><span>auto-sync with exchange fees</span></div>
+      <div><strong>Net P&amp;L</strong><span>after fees, everywhere</span></div>
+      <div><strong>USD &amp; INR</strong><span>live ECB exchange rate</span></div>
+      <div><strong>CSV in &amp; out</strong><span>any exchange or spreadsheet</span></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="lp-section" id="features" aria-labelledby="features-h">
+    <div class="container">
+      <div class="lp-section-head">
+        <h2 id="features-h">Everything you need to review your trading</h2>
+        <p>Built around one question: what actually makes you money, and what costs you?</p>
       </div>
-    </header>
+      <div class="lp-features">
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span>
+          <h3>A trade log that counts fees</h3>
+          <p>Every trade with entry, exit, partial closes and fees. Win/loss, balances and every chart use net P&amp;L, so a small win eaten by fees shows up as what it is.</p>
+        </article>
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8M8 13.5v-11M13 13.5V6"/></svg></span>
+          <h3>Performance by anything</h3>
+          <p>Break results down by setup, tag, symbol, weekday, hour, session, emotion or mistake. Advanced metrics include Sharpe, Sortino, payoff ratio, expectancy in R and Kelly %.</p>
+        </article>
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 1.9v3.8c0 3.2-2.1 5.5-5 6.7-2.9-1.2-5-3.5-5-6.7V3.7zM8 5.2v3.1M8 10.6h.01"/></svg></span>
+          <h3>Risk you can see</h3>
+          <p>A drawdown chart measured on the real account balance, rolling win rate, R-multiple distribution, open exposure, and a daily loss limit that warns you when it's hit.</p>
+        </article>
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></svg></span>
+          <h3>Portfolio with live prices</h3>
+          <p>Track long-term holdings with live crypto prices from CoinGecko, buy more or sell part of a position, and keep a full history of realized gains.</p>
+        </article>
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.3L8 2.8l5.5 3.5zM4 6.5v5M8 6.5v5M12 6.5v5M2.5 13.5h11"/></svg></span>
+          <h3>Net worth that reconciles</h3>
+          <p>Trading balance, holdings and cash in one figure. Money put in plus gains always equals net worth, and every deposit, transfer, buy and sale moves exactly what it should.</p>
+        </article>
+        <article class="lp-feature">
+          <span class="lp-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 7A5.5 5.5 0 0 0 3.7 4.6L2.5 6M2.5 2.8V6h3.2M2.6 9a5.5 5.5 0 0 0 9.7 2.4l1.2-1.4M13.5 13.2V10h-3.2"/></svg></span>
+          <h3>Exchange sync</h3>
+          <p>Connect Bybit or Binance and trades arrive with the fees the exchange actually charged. Sync on demand or automatically while the app is open.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
-    <!-- Pages are loaded from public/pages/<id>.html -->
-    <div class="content" id="page-root"></div>
-  </main>
-</div>
+  <!-- PAGES -->
+  <section class="lp-section lp-alt" id="pages" aria-labelledby="pages-h">
+    <div class="container">
+      <div class="lp-section-head">
+        <h2 id="pages-h">One app, four areas</h2>
+        <p>Every page has its own address, so you can bookmark the view you check every day.</p>
+      </div>
+      <div class="lp-areas">
+        <div class="lp-area">
+          <h3>Trading</h3>
+          <ul>
+            <li><a href="app.html">Overview</a><span>Net P&amp;L, KPIs, daily P&amp;L</span></li>
+            <li><a href="app.html#/trades">Trade Log</a><span>Search, filter, sort every trade</span></li>
+            <li><a href="app.html#/analytics">Performance</a><span>Equity curve, R:R, win rate by asset</span></li>
+            <li><a href="app.html#/insights">Insights</a><span>What separates winners from losers</span></li>
+            <li><a href="app.html#/risk">Risk</a><span>Drawdowns, consistency, exposure</span></li>
+          </ul>
+        </div>
+        <div class="lp-area">
+          <h3>Investing</h3>
+          <ul>
+            <li><a href="app.html#/investing">Portfolio</a><span>Holdings, cash and allocation</span></li>
+            <li><a href="app.html#/equity">Equity</a><span>Balance and growth over time</span></li>
+          </ul>
+        </div>
+        <div class="lp-area">
+          <h3>Money</h3>
+          <ul>
+            <li><a href="app.html#/networth">Net Worth</a><span>Realized and unrealized, both accounts</span></li>
+            <li><a href="app.html#/money">Money</a><span>Deposits, withdrawals, transfers</span></li>
+          </ul>
+        </div>
+        <div class="lp-area">
+          <h3>Tools</h3>
+          <ul>
+            <li><a href="app.html#/calendar">P&amp;L Calendar</a><span>Every trading day at a glance</span></li>
+            <li><a href="app.html#/yearly">Yearly Recap</a><span>Any year in isolation</span></li>
+            <li><a href="app.html#/query">Query Builder</a><span>Filter trades with conditions</span></li>
+            <li><a href="app.html#/settings">Settings</a><span>Goals, limits, sync, your data</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<!-- Modals are loaded from public/partials/modals/<name>.html -->
-<div id="modal-root"></div>
+  <!-- HOW IT WORKS -->
+  <section class="lp-section" id="how" aria-labelledby="how-h">
+    <div class="container">
+      <div class="lp-section-head">
+        <h2 id="how-h">Up and running in minutes</h2>
+      </div>
+      <ol class="lp-steps">
+        <li>
+          <span class="lp-step-n" aria-hidden="true">1</span>
+          <h3>Create your account</h3>
+          <p>Sign up with email and password. Add a deposit as your starting balance, then set your fee rates, monthly target and daily loss limit.</p>
+        </li>
+        <li>
+          <span class="lp-step-n" aria-hidden="true">2</span>
+          <h3>Bring in your trades</h3>
+          <p>Connect Bybit or Binance, import a CSV from any exchange, or log trades by hand with the position size calculator.</p>
+        </li>
+        <li>
+          <span class="lp-step-n" aria-hidden="true">3</span>
+          <h3>Review and improve</h3>
+          <p>Check the overview daily, the insights weekly, and the monthly report at month end. Journal emotions and mistakes to see what they cost.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
 
-<!-- Command palette (Ctrl/⌘ + K) -->
-<div class="cmdk-overlay" id="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
-  <div class="cmdk">
-    <input class="cmdk-input" id="cmdk-input" placeholder="Search pages, actions, trades…" autocomplete="off" spellcheck="false">
-    <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
-    <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span><span style="margin-left:auto"><kbd>?</kbd> all shortcuts</span></div>
+  <!-- FAQ -->
+  <section class="lp-section lp-alt" id="faq" aria-labelledby="faq-h">
+    <div class="container lp-faq-wrap">
+      <div class="lp-section-head">
+        <h2 id="faq-h">Questions</h2>
+      </div>
+      <div class="lp-faq">
+        <details>
+          <summary>Where is my trading data stored?</summary>
+          <p>In your own Supabase project (Postgres), not in the browser, so you see the same balances on every device. You can download a full JSON backup at any time.</p>
+        </details>
+        <details>
+          <summary>Which exchanges can TradeLog sync with?</summary>
+          <p>Bybit and Binance. Trades, fees and realized P&amp;L come straight from the exchange. Anything else can be imported from a CSV file, with automatic column matching and duplicate skipping.</p>
+        </details>
+        <details>
+          <summary>Does TradeLog count fees in my P&amp;L?</summary>
+          <p>Yes. Every stat, the win/loss split and the trading balance use net P&amp;L after fees. You can set your exchange's buy and sell fee rates once and they are filled in on every trade.</p>
+        </details>
+        <details>
+          <summary>Can I see my results in Indian rupees?</summary>
+          <p>Yes. Switch between USD and INR at any time; amounts are converted with the live ECB exchange rate.</p>
+        </details>
+        <details>
+          <summary>Can I try it without an account?</summary>
+          <p>Yes. The live demo opens with sample trades and holdings, and nothing you do in it is saved. Create an account when you want to track your own trades.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="lp-cta-band" aria-labelledby="cta-h">
+    <div class="container"><div class="lp-cta-band-inner">
+      <div>
+        <h2 id="cta-h">See your trading clearly.</h2>
+        <p>Open the demo now, or sign in to your journal.</p>
+      </div>
+      <div class="lp-cta">
+        <a class="btn btn-primary btn-lg" href="app.html">Open the live demo</a>
+        <a class="btn btn-ghost btn-lg" href="app.html#signin">Sign in</a>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<footer class="lp-footer">
+  <div class="container lp-footer-inner">
+    <a class="brand" href="./" aria-label="TradeLog home">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="20" height="20"><path d="M12 46 L25 32 L33 38 L52 18" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">Trade<span>Log</span></span>
+    </a>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="app.html">Live demo</a>
+      <a href="app.html#signin">Sign in</a>
+    </nav>
+    <p>© <span id="lp-year">2026</span> TradeLog. Prices from CoinGecko, exchange rates from the ECB. Not financial advice.</p>
   </div>
-</div>
-
-<!-- Printable monthly report (only visible when printing) -->
-<div id="report-view"></div>
-
-<script src="js/config.js"></script>
-<!-- Load order: core → features → pages → events → init. Everything before
-     init.js only defines things; init.js loads the HTML partials and starts the app. -->
-<!-- core: shared state & services -->
-<script src="js/core/ui.js"></script>
-<script src="js/core/state.js"></script>
-<script src="js/core/demo.js"></script>
-<script src="js/core/helpers.js"></script>
-<script src="js/core/components.js"></script>
-<script src="js/core/auth.js"></script>
-<script src="js/core/api.js"></script>
-<script src="js/core/data.js"></script>
-<script src="js/core/prices.js"></script>
-<script src="js/core/trade-model.js"></script>
-<script src="js/core/stats.js"></script>
-<script src="js/core/balances.js"></script>
-<script src="js/core/charts.js"></script>
-<script src="js/core/range.js"></script>
-<script src="js/core/router.js"></script>
-<!-- features: things you can do -->
-<script src="js/features/fees.js"></script>
-<script src="js/features/trade-form.js"></script>
-<script src="js/features/trade-detail.js"></script>
-<script src="js/features/calculator.js"></script>
-<script src="js/features/csv-export.js"></script>
-<script src="js/features/csv-import.js"></script>
-<script src="js/features/bybit-sync.js"></script>
-<script src="js/features/investments.js"></script>
-<script src="js/features/profile.js"></script>
-<script src="js/features/funds.js"></script>
-<script src="js/features/goals.js"></script>
-<script src="js/features/networth.js"></script>
-<script src="js/features/report.js"></script>
-<script src="js/features/backup.js"></script>
-<script src="js/features/password-reset.js"></script>
-<script src="js/features/command-palette.js"></script>
-<script src="js/features/shortcuts.js"></script>
-<!-- pages: one file per page (+ public/pages/<id>.html) -->
-<script src="js/pages/dashboard.js"></script>
-<script src="js/pages/trades.js"></script>
-<script src="js/pages/analytics.js"></script>
-<script src="js/pages/insights.js"></script>
-<script src="js/pages/risk.js"></script>
-<script src="js/pages/investing.js"></script>
-<script src="js/pages/equity.js"></script>
-<script src="js/pages/networth.js"></script>
-<script src="js/pages/money.js"></script>
-<script src="js/pages/calendar.js"></script>
-<script src="js/pages/yearly.js"></script>
-<script src="js/pages/query.js"></script>
-<script src="js/pages/settings.js"></script>
-<script src="js/pages/schema.js"></script>
-<!-- wiring + start-up — always last -->
-<script src="js/core/events.js"></script>
-<script src="js/core/init.js"></script>
+</footer>
 </body>
 </html>

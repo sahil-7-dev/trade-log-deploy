@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('dashboard', {
-  title: 'Overview', subtitle: 'Your trading at a glance', icon: '◉', section: 'Trading', order: 1,
+  title: 'Overview', subtitle: 'Your trading at a glance', icon: 'overview', section: 'Trading', order: 1, path: '',
   render: renderDashboard,
 });
 
@@ -26,11 +26,11 @@ function renderDashboard(ctx) {
       <div class="hero-value ${s.totalPnl >= 0 ? 'green' : 'red'}"><span class="balance-val">${s.closed.length ? fmt(s.totalPnl) : fmtMoney(0)}</span></div>
       <div class="hero-meta">
         ${p ? deltaBadge(s.totalPnl, p.totalPnl) + '<span>vs previous period</span>' : ''}
-        <span>Trading balance <strong class="num balance-val" style="color:var(--text)">${fmtMoney(tradingBalance)}</strong></span>
-        ${s.partlyClosed.length ? `<span>+ ${bv(fmt(s.partialRealized))} realized on open trades</span>` : ''}
+        <span>Trading balance <strong class="num balance-val">${fmtMoney(tradingBalance)}</strong></span>
+        ${s.partlyClosed.length ? `<span>${bv(fmt(s.partialRealized))} realized on open trades</span>` : ''}
       </div>
     </div>
-    <div class="hero-chart">${curve.length > 1 ? sparkline([0, ...curve], { height: 96, zero: true, polarity: true }) : '<div class="muted" style="font-size:12px;text-align:center;padding-top:36px">Close a few trades to see your curve</div>'}</div>`);
+    <div>${tradeTape(chrono) || '<div class="hero-empty">Close a few trades and each one shows here as a bar</div>'}</div>`);
 
   // ── KPI tiles (running value as the sparkline, delta vs previous period)
   const wr = ts => { const w = ts.filter(t => t.status === 'Win').length, l = ts.filter(t => t.status === 'Loss').length; return w + l ? w / (w + l) * 100 : null; };
@@ -41,7 +41,7 @@ function renderDashboard(ctx) {
   const wrNow = s.winRate != null ? parseFloat(s.winRate) : null;
   setHtml('dash-kpis', [
     statTile({
-      label: 'Win rate', value: wrNow != null ? s.winRate + '%' : '—', cls: wrNow == null ? '' : wrNow >= 50 ? 'green' : 'amber',
+      label: 'Win rate', value: wrNow != null ? s.winRate + '%' : '—', // ratios stay in ink; only money (and a warning) takes color
       sub: s.closed.length ? `${s.wins.length}W / ${s.losses.length}L${s.breakeven.length ? ` / ${s.breakeven.length} BE` : ''}` : 'No closed trades',
       delta: p && p.winRate != null && wrNow != null ? deltaBadge(wrNow, parseFloat(p.winRate), { pct: true }) : '',
       spark: runningSeries(s.closed, wr), sparkColor: CHART.series[0],
@@ -49,7 +49,7 @@ function renderDashboard(ctx) {
     }),
     statTile({
       label: 'Profit factor', value: s.profitFactor != null ? s.profitFactor.toFixed(2) : '—',
-      cls: s.profitFactor >= 1.5 ? 'green' : s.profitFactor != null && s.profitFactor < 1 ? 'red' : '',
+      cls: s.profitFactor != null && s.profitFactor < 1 ? 'red' : '',
       sub: 'gross win ÷ gross loss', spark: runningSeries(s.closed, pf), sparkColor: CHART.series[0],
       delta: p && p.profitFactor != null && s.profitFactor != null ? deltaBadge(s.profitFactor, p.profitFactor, { format: v => v.toFixed(2) }) : '',
       tip: 'Above 1 = profitable; above 1.5 is solid.',
@@ -60,13 +60,13 @@ function renderDashboard(ctx) {
       delta: p && p.closed.length ? deltaBadge(s.expectancy, p.expectancy) : '',
     }),
     statTile({
-      label: 'Avg R achieved', value: s.avgRR != null ? s.avgRR.toFixed(2) + 'R' : '—', cls: s.avgRR > 0 ? 'blue' : s.avgRR < 0 ? 'red' : '',
+      label: 'Avg R achieved', value: s.avgRR != null ? s.avgRR.toFixed(2) + 'R' : '—', cls: s.avgRR < 0 ? 'red' : '',
       sub: s.avgRR != null ? 'per trade with a stop' : 'add stop losses to see R', spark: runningSeries(s.closed, avgR), sparkColor: CHART.series[0],
       tip: 'Net P&L ÷ the money at risk to your stop loss.',
     }),
     statTile({
       label: 'Max drawdown', value: s.maxDrawdown ? s.maxDrawdown.toFixed(1) + '%' : '—', cls: 'red',
-      sub: 'peak → trough of equity', tip: 'Biggest fall from a high point of your trading account, in this period.',
+      sub: 'peak to trough', tip: 'Biggest fall from a high point of your trading account, in this period.',
     }),
     statTile({
       label: 'Best / worst', value: s.bestTrade ? `<span class="${s.bestTrade.pnl > 0 ? 'green' : s.bestTrade.pnl < 0 ? 'red' : ''}">${bv(fmt(s.bestTrade.pnl))}</span>` : '—',
@@ -84,16 +84,16 @@ function renderDashboard(ctx) {
   const nw = computeNetWorth();
   const cls = v => v > 0 ? 'green' : v < 0 ? 'red' : '';
   setHtml('dash-networth', `
-    <div class="stat-val" style="font-size:24px;margin:0 0 10px">${bv(fmtMoney(nw.total))}</div>
+    <div class="stat-val lead">${bv(fmtMoney(nw.total))}</div>
     ${compositionBar([
       { label: 'Trading', value: Math.max(0, nw.tradingAccount), color: NW_COLORS.trading },
       { label: 'Cash', value: Math.max(0, nw.investingCash), color: NW_COLORS.investCash },
       { label: 'Holdings', value: Math.max(0, nw.holdingsValue), color: NW_COLORS.holdings },
     ], { format: v => fmtMoney(v) })}
-    <div class="grid-3" style="gap:8px;margin-top:12px">
-      <div><div class="stat-label">Realized</div><div class="num ${cls(nw.realizedTotal)}" style="font-weight:700">${bv(fmt(nw.realizedTotal))}</div></div>
-      <div><div class="stat-label">Unrealized</div><div class="num ${cls(nw.unrealizedTotal)}" style="font-weight:700">${bv(fmt(nw.unrealizedTotal))}</div></div>
-      <div><div class="stat-label">Return</div><div class="num ${cls(nw.returnPct || 0)}" style="font-weight:700">${nw.returnPct != null ? (nw.returnPct >= 0 ? '+' : '') + nw.returnPct.toFixed(1) + '%' : '—'}</div></div>
+    <div class="grid-3 keep mini">
+      <div><div class="stat-label">Realized</div><div class="num ${cls(nw.realizedTotal)}" >${bv(fmt(nw.realizedTotal))}</div></div>
+      <div><div class="stat-label">Unrealized</div><div class="num ${cls(nw.unrealizedTotal)}" >${bv(fmt(nw.unrealizedTotal))}</div></div>
+      <div><div class="stat-label">Return</div><div class="num ${cls(nw.returnPct || 0)}" >${nw.returnPct != null ? (nw.returnPct >= 0 ? '+' : '') + nw.returnPct.toFixed(1) + '%' : '—'}</div></div>
     </div>`);
 
   // ── Goals & limits, outcomes
@@ -104,7 +104,7 @@ function renderDashboard(ctx) {
     { label: 'Losses', value: s.losses.length, color: CHART.loss },
     { label: 'Breakeven', value: s.breakeven.length, color: CHART.series[0] },
     { label: 'Open', value: s.open.length, color: CHART.series[3] },
-  ]) : emptyState('◎', 'No trades yet', 'Log a trade or sync Bybit to get started.', '<button class="btn btn-primary btn-sm" data-action="open-add-trade">+ Log trade</button>'));
+  ]) : emptyState('trades', 'No trades yet', 'Log a trade or sync an exchange to get started.', '<button class="btn btn-primary btn-sm" data-action="open-add-trade">Log trade</button>'));
 
   // ── Daily P&L (last 30 trading days in range)
   const byDay = new Map();
@@ -129,24 +129,24 @@ function renderDashOpen() {
       <td style="font-weight:600"><span class="trade-link" data-action="open-trade-detail" data-id="${esc(t.id)}">${esc(t.symbol)}</span></td>
       <td><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${esc(t.dir)}</span></td>
       <td class="num"><span class="balance-val">${fmtMoney(t.size)}</span></td>
-      <td class="num">${fmtPx(t.entry)}</td>
-      <td class="num">${live ? live.toLocaleString(undefined, { maximumSignificantDigits: 6 }) : '<span class="muted">—</span>'}</td>
+      <td class="num opt">${fmtPx(t.entry)}</td>
+      <td class="num opt">${live ? live.toLocaleString(undefined, { maximumSignificantDigits: 6 }) : '<span class="muted">—</span>'}</td>
       <td class="num ${u > 0 ? 'green' : u < 0 ? 'red' : ''}">${u != null ? `<span class="balance-val">${fmt(u)}</span>` : '<span class="muted" data-tip="Live prices are for crypto only">—</span>'}</td>
     </tr>`;
-  }).join('') : `<tr><td colspan="6">${emptyState('◌', 'No open positions', 'Open trades show here with live P&L.')}</td></tr>`);
+  }).join('') : `<tr><td colspan="6">${emptyState('trades', 'No open positions', 'Open trades show here with live P&L.')}</td></tr>`);
 }
 
 function renderRecentTrades() {
   const body = document.getElementById('recent-trades-body');
   if (!body) return;
   const now = new Date();
-  setText('recent-trades-title', `${now.toLocaleString('default', { month: 'long' })} Trades`);
+  setText('recent-trades-title', `${now.toLocaleString('default', { month: 'long' })} trades`);
   let recent = TRADES.filter(t => {
     const [y, m] = t.date.split('-');
     return parseInt(m, 10) - 1 === now.getMonth() && parseInt(y, 10) === now.getFullYear();
   });
   if (recentFilter !== 'All') recent = recent.filter(t => t.type === recentFilter);
   body.innerHTML = recent.length === 0
-    ? emptyRow(10, TRADES.length === 0 ? 'No trades yet — click "+ Log Trade" to add your first' : 'No trades this month')
+    ? emptyRow(10, TRADES.length === 0 ? 'No trades yet. Use “Log trade” to add your first.' : 'No trades this month')
     : recent.map(t => tradeRow(t)).join('');
 }

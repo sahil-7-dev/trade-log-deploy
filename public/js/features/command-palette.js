@@ -5,23 +5,24 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 const PALETTE_ACTIONS = [
-  { title: 'Log trade', icon: '⇄', keys: 'new add trade', hint: 'N', run: () => openAddTrade() },
-  { title: 'Add investment', icon: '◆', keys: 'buy holding stock crypto', hint: 'I', run: () => openAddInvestment() },
-  { title: 'Deposit', icon: '＋', keys: 'add funds money', hint: 'D', run: () => openFundsModal('trading', 'deposit') },
-  { title: 'Withdraw to bank', icon: '－', keys: 'withdrawal money out', hint: 'W', run: () => openFundsModal('trading', 'withdraw_bank') },
-  { title: 'Transfer between accounts', icon: '⇆', keys: 'move money', run: () => openFundsModal('trading', 'transfer') },
-  { title: 'Adjust balance', icon: '±', keys: 'correct fix balance', run: () => openFundsModal('trading', 'adjustment') },
-  { title: 'Position size calculator', icon: '⊞', keys: 'risk size lot', hint: 'C', run: () => openCalculator() },
-  { title: 'Sync Bybit now', icon: '⟳', keys: 'refresh exchange', hint: 'S', run: () => syncBybit() },
-  { title: 'Import trades from CSV', icon: '↥', keys: 'upload file', run: () => openImport() },
-  { title: 'Export trades as CSV', icon: '↓', keys: 'download spreadsheet', run: () => exportCSV() },
-  { title: 'Monthly report (PDF)', icon: '▤', keys: 'print summary', run: () => openReport() },
-  { title: 'Download full backup', icon: '⛁', keys: 'json export data', run: () => downloadBackup() },
-  { title: 'Hide / show balances', icon: '👁', keys: 'privacy blur', hint: 'H', run: () => toggleBalanceVisibility() },
-  { title: 'Switch currency USD ⇄ INR', icon: '₹', keys: 'rupee dollar', run: () => setCurrency(currency === 'USD' ? 'INR' : 'USD') },
-  { title: 'Collapse / expand sidebar', icon: '«', keys: 'compact menu', hint: '[', run: () => toggleSidebarCollapsed() },
-  { title: 'Keyboard shortcuts', icon: '⌨', keys: 'help keys', hint: '?', run: () => openModal('shortcuts-modal') },
-  { title: 'Edit profile', icon: '◉', keys: 'name photo avatar', run: () => openProfileModal_internal() },
+  { title: 'Log trade', icon: 'trades', keys: 'new add trade', hint: 'N', run: () => openAddTrade() },
+  { title: 'Add investment', icon: 'portfolio', keys: 'buy holding stock crypto', hint: 'I', run: () => openAddInvestment() },
+  { title: 'Deposit', icon: 'plus', keys: 'add funds money', hint: 'D', run: () => openFundsModal('trading', 'deposit') },
+  { title: 'Withdraw to bank', icon: 'minus', keys: 'withdrawal money out', hint: 'W', run: () => openFundsModal('trading', 'withdraw_bank') },
+  { title: 'Transfer between accounts', icon: 'transfer', keys: 'move money', run: () => openFundsModal('trading', 'transfer') },
+  { title: 'Adjust balance', icon: 'settings', keys: 'correct fix balance', run: () => openFundsModal('trading', 'adjustment') },
+  { title: 'Position size calculator', icon: 'calc', keys: 'risk size lot', hint: 'C', run: () => openCalculator() },
+  { title: 'Sync exchanges now', icon: 'sync', keys: 'refresh exchange bybit binance', hint: 'S', run: () => syncExchanges() },
+  { title: 'Import trades from CSV', icon: 'upload', keys: 'upload file', run: () => openImport() },
+  { title: 'Export trades as CSV', icon: 'download', keys: 'download spreadsheet', run: () => exportCSV() },
+  { title: 'Monthly report (PDF)', icon: 'report', keys: 'print summary', run: () => openReport() },
+  { title: 'Download full backup', icon: 'database', keys: 'json export data', run: () => downloadBackup() },
+  { title: 'Hide / show balances', icon: 'eye', keys: 'privacy blur', hint: 'H', run: () => toggleBalanceVisibility() },
+  { title: 'Switch currency USD ⇄ INR', icon: 'currency', keys: 'rupee dollar', run: () => setCurrency(currency === 'USD' ? 'INR' : 'USD') },
+  { title: 'Hide / show the summary bar', icon: 'up', keys: 'collapse status strip header net worth bar', hint: 'B', run: () => toggleSummaryBar() },
+  { title: 'Switch light / dark theme', icon: 'moon', keys: 'dark mode light mode appearance', hint: 'L', run: () => toggleTheme() },
+  { title: 'Keyboard shortcuts', icon: 'keyboard', keys: 'help keys', hint: '?', run: () => openModal('shortcuts-modal') },
+  { title: 'Edit profile', icon: 'user', keys: 'name photo avatar', run: () => openProfileModal_internal() },
 ];
 
 let paletteItems = [];
@@ -57,7 +58,7 @@ function paletteResults(q) {
   if (q.length >= 2) {
     trades = TRADES.filter(t => [t.symbol, t.setup, ...(t.tags || [])].some(v => v && String(v).toLowerCase().includes(q)))
       .slice(0, 8)
-      .map(t => ({ group: 'Trades', icon: t.dir === 'Long' ? '▲' : '▼', title: `${t.symbol} · ${t.date}`,
+      .map(t => ({ group: 'Trades', icon: 'trades', title: `${t.symbol} · ${t.date}`,
         hint: t.status === 'Open' ? 'Open' : fmt(t.pnl), s: 1, run: () => openTradeDetail(t.id) }));
   }
   return [...pages, ...actions].filter(x => x.s > 0).sort((a, b) => b.s - a.s).concat(trades);
@@ -72,7 +73,7 @@ function renderPalette(q) {
   paletteItems.forEach((it, i) => {
     if (it.group !== group) { group = it.group; html += `<div class="cmdk-group">${group}</div>`; }
     html += `<div class="cmdk-item${i === 0 ? ' selected' : ''}" role="option" data-index="${i}" aria-selected="${i === 0}">
-      <span class="icon">${it.icon || '•'}</span><span>${esc(it.title)}</span>${it.hint ? `<span class="hint">${esc(String(it.hint))}</span>` : ''}</div>`;
+      ${icon(it.icon || 'overview')}<span>${esc(it.title)}</span>${it.hint ? `<span class="hint">${esc(String(it.hint))}</span>` : ''}</div>`;
   });
   list.innerHTML = html;
 }

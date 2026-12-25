@@ -1,70 +1,166 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Design tokens — every color, size and font the UI uses. Change the look
    here; the other stylesheets only reference these.
+   Light is the default; <html data-theme="dark"> (set by js/theme.js) swaps
+   the color tokens. Chart colors are read from here by js/core/components.js,
+   so they must stay 6-digit hex.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Surfaces, darkest → lightest */
-  --bg: #08090c;            /* page plane */
-  --surface: #101218;       /* cards */
-  --surface2: #161922;      /* raised: hovers, inputs-on-cards, menus */
-  --surface3: #1c202b;      /* active / pressed */
-  --border: #1e2230;        /* hairlines */
-  --border-strong: #2a2f40;
-  --faint: #2a2d3a;
+  /* Surfaces, page → raised */
+  --bg: #f4f5f7;            /* page plane, sidebar */
+  --surface: #ffffff;       /* panels */
+  --surface2: #f1f2f5;      /* inputs, segmented controls */
+  --surface3: #e4e6eb;      /* pressed, avatars */
+  --hover: rgba(20, 24, 36, 0.05);  /* row / item hover on any surface */
+  --border: #e3e5ea;        /* hairlines */
+  --border-strong: #cbcfd8;
+  --faint: #eceef1;
 
   /* Ink */
-  --text: #e8eaf0;
-  --text-2: #b9bccb;        /* secondary */
-  --muted: #8b8fa8;         /* labels, axis */
+  --text: #14171f;
+  --text-2: #3a4050;        /* secondary */
+  --muted: #5f6675;         /* labels, axis */
 
-  /* Brand + semantic (text, badges, buttons) */
-  --green: #00d4aa;
-  --green-dim: rgba(0, 212, 170, 0.12);
-  --red: #ff4d6d;
-  --red-dim: rgba(255, 77, 109, 0.12);
-  --amber: #f5a623;
-  --amber-dim: rgba(245, 166, 35, 0.12);
-  --blue: #4a9eff;
-  --blue-dim: rgba(74, 158, 255, 0.12);
-  --violet: #9085e9;
+  /* Action ink — buttons, selected states. Deliberately not green: green and
+     red are kept for profit and loss, so money is the only thing in color. */
+  --brand: #181c27;
+  --brand-hover: #313747;
+  --on-brand: #ffffff;
+  --on-brand-line: rgba(255, 255, 255, 0.22);
+  --brand-soft: rgba(24, 28, 39, 0.07);
 
-  /* Chart marks — validated (dataviz validator, dark surface #111318):
-     profit/loss pair passes CVD separation (ΔE 13.7 deutan) and 3:1 contrast;
-     categorical = reference palette dark steps, fixed order, all checks pass. */
-  --chart-profit: #12ad86;
-  --chart-loss: #b82e46;
-  --chart-in: #3987e5;
-  --chart-out: #d95926;
-  --chart-grid: #1a1e2a;
-  --chart-axis: #2a2f40;
-  --chart-neutral: #262a36;
+  /* Links, focus, text selection */
+  --link: #1d56c9;
+  --focus: #3b74e6;
+  --focus-soft: rgba(59, 116, 230, 0.16);
 
-  /* Type */
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
-  --fs-xs: 10px;
-  --fs-sm: 11px;
-  --fs-md: 12.5px;
-  --fs-lg: 15px;
-  --fs-xl: 20px;
-  --fs-hero: 40px;
+  /* The logo (the one brand green) */
+  --logo: #0b8a6b;
+  --on-logo: #ffffff;
+  --logo-ink: #08795d;      /* the green as text */
+  --logo-soft: rgba(11, 138, 107, 0.1);
+
+  /* Semantic (text, badges) */
+  --green: #067a5b;
+  --green-dim: rgba(6, 122, 91, 0.09);
+  --red: #d0293f;
+  --red-dim: rgba(208, 41, 63, 0.08);
+  --amber: #a15c00;
+  --amber-dim: rgba(220, 140, 20, 0.13);
+  --blue: #1d5fd6;
+  --blue-dim: rgba(29, 95, 214, 0.08);
+  --violet: #6b59d3;
+
+  /* Chart marks */
+  --chart-profit: #0f9f78;
+  --chart-loss: #d23c55;
+  --chart-in: #2f7ad9;
+  --chart-out: #d4581f;
+  --chart-grid: #eef0f3;
+  --chart-axis: #d9dde4;
+  --chart-neutral: #e7eaef;
+  --chart-other: #98a1b0;
+  /* (the categorical series are fixed in js/core/components.js — the same in both themes) */
+
+  /* Floating surfaces */
+  --tooltip-bg: #ffffff;
+  --tooltip-text: #101828;
+  --overlay: rgba(16, 20, 32, 0.42);
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --bar-bg: rgba(244, 245, 247, 0.92);
 
   /* Shape + depth */
   --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --ring: 0 0 0 2px var(--bg), 0 0 0 4px rgba(0, 212, 170, 0.55);
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-2: 0 12px 32px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --sticky-shadow: rgba(16, 24, 40, 0.12);
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
+
+  /* Type — one family; numbers line up through tabular figures */
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: var(--sans);      /* figures (kept as a separate token for older markup) */
+  --code: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  --fs-xs: 12.5px;
+  --fs-sm: 13.5px;
+  --fs-md: 15px;
+  --fs-lg: 17.5px;
+  --fs-xl: 24px;
+  --fs-hero: 48px;
 
   /* Spacing scale */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
 
   /* Layout */
-  --sidebar-w: 232px;
-  --sidebar-w-collapsed: 64px;
-  --topbar-h: 56px;
+  --container: 1560px;
+  --gutter: 28px;
+  --sidebar-w: 256px;
+  --header-h: 60px;         /* top bar on tablet / phone; page bar on desktop */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c0e13;
+  --surface: #14171e;
+  --surface2: #1c2029;
+  --surface3: #2a2f3b;
+  --hover: rgba(255, 255, 255, 0.055);
+  --border: #242935;
+  --border-strong: #3a4151;
+  --faint: #262b38;
+
+  --text: #eceef3;
+  --text-2: #c0c4d0;
+  --muted: #949aab;
+
+  --brand: #eceef3;
+  --brand-hover: #ffffff;
+  --on-brand: #12151c;
+  --on-brand-line: rgba(18, 21, 28, 0.2);
+  --brand-soft: rgba(236, 238, 243, 0.1);
+
+  --link: #8ab4ff;
+  --focus: #6d9dff;
+  --focus-soft: rgba(109, 157, 255, 0.22);
+
+  --logo: #00c49e;
+  --on-logo: #00140f;
+  --logo-ink: #1fd3ad;
+  --logo-soft: rgba(0, 196, 158, 0.13);
+
+  --green: #00d4aa;
+  --green-dim: rgba(0, 212, 170, 0.12);
+  --red: #ff5c78;
+  --red-dim: rgba(255, 92, 120, 0.12);
+  --amber: #f5a623;
+  --amber-dim: rgba(245, 166, 35, 0.12);
+  --blue: #5aa6ff;
+  --blue-dim: rgba(90, 166, 255, 0.12);
+  --violet: #9085e9;
+
+  /* validated on a dark surface: profit/loss pair passes CVD separation and 3:1 contrast */
+  --chart-profit: #12ad86;
+  --chart-loss: #b82e46;
+  --chart-in: #3987e5;
+  --chart-out: #d95926;
+  --chart-grid: #1b1f2a;
+  --chart-axis: #2c3242;
+  --chart-neutral: #262a36;
+  --chart-other: #5b6070;
+
+  --tooltip-bg: #0b0d12;
+  --tooltip-text: #e8eaf0;
+  --overlay: rgba(4, 5, 8, 0.7);
+  --header-bg: rgba(20, 23, 30, 0.92);
+  --bar-bg: rgba(12, 14, 19, 0.92);
+
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --sticky-shadow: rgba(0, 0, 0, 0.8);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
 }

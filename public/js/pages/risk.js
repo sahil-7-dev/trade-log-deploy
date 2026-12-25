@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('risk', {
-  title: 'Risk', subtitle: 'Drawdowns, consistency and exposure', icon: '◬', section: 'Trading', order: 5,
+  title: 'Risk', subtitle: 'Drawdowns, consistency and exposure', icon: 'risk', section: 'Trading', order: 5,
   render: renderRiskPage,
 });
 
@@ -46,7 +46,7 @@ function renderRiskPage(ctx) {
   const pctOf = v => bal ? (v / bal * 100).toFixed(1) + '%' : '—';
 
   setHtml('risk-kpis', [
-    statTile({ label: 'Current drawdown', value: currentDd ? currentDd.toFixed(1) + '%' : '0%', cls: currentDd < 0 ? 'red' : 'green',
+    statTile({ label: 'Current drawdown', value: currentDd ? currentDd.toFixed(1) + '%' : '0%', cls: currentDd < 0 ? 'red' : '',
       sub: currentDd < 0 ? 'below the last equity high' : 'at an equity high', spark: dd.slice(-30), sparkColor: CHART.loss }),
     statTile({ label: 'Max drawdown', value: s.maxDrawdown ? s.maxDrawdown.toFixed(1) + '%' : '—', cls: 'red',
       sub: maxDdAmt ? bv('−' + fmtMoney(maxDdAmt)) + ' from peak' : 'none in this period' }),
@@ -57,7 +57,7 @@ function renderRiskPage(ctx) {
     statTile({ label: 'Open exposure', value: open.length ? bv(fmtMoney(exposure)) : '—', sub: open.length ? `${pctOf(exposure)} of balance · ${open.length} open` : 'no open trades',
       tip: 'Total position size of open trades. Above 100% of your balance means leverage.' }),
     statTile({ label: 'Risk to stops', value: open.length ? bv(fmtMoney(atRisk)) : '—', cls: atRisk ? 'amber' : '',
-      sub: open.length ? `${pctOf(atRisk)} of balance${noStop ? ` · ${noStop} without a stop ⚠` : ''}` : '—',
+      sub: open.length ? `${pctOf(atRisk)} of balance${noStop ? ` · ${noStop} without a stop` : ''}` : '—',
       tip: 'What you lose if every open trade hits its stop loss. Trades without a stop are not counted — their risk is unlimited.' }),
   ].join(''));
 
@@ -98,14 +98,14 @@ function renderRiskPage(ctx) {
     const r = risks[i], u = unrealizedPnl(t);
     return `<tr>
       <td style="font-weight:600"><span class="trade-link" data-action="open-trade-detail" data-id="${esc(t.id)}">${esc(t.symbol)}</span></td>
-      <td><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${esc(t.dir)}</span></td>
+      <td class="opt"><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${esc(t.dir)}</span></td>
       <td class="num"><span class="balance-val">${fmtMoney(t.size)}</span></td>
-      <td class="num">${pctOf(t.size)}</td>
-      <td class="num">${t.sl ?? '<span class="amber" data-tip="No stop loss — risk is unlimited">none ⚠</span>'}</td>
+      <td class="num opt">${pctOf(t.size)}</td>
+      <td class="num opt">${t.sl ?? '<span class="amber" data-tip="No stop loss — risk is unlimited">No stop</span>'}</td>
       <td class="num ${r ? 'amber' : ''}">${r == null ? '—' : `<span class="balance-val">${fmtMoney(r)}</span> <span class="muted">${pctOf(r)}</span>`}</td>
       <td class="num ${u > 0 ? 'green' : u < 0 ? 'red' : ''}">${u != null ? `<span class="balance-val">${fmt(u)}</span>` : '—'}</td>
     </tr>`;
-  }).join('') : `<tr><td colspan="7">${emptyState('◌', 'Nothing open', 'Open trades and their risk to stop show here.')}</td></tr>`);
+  }).join('') : `<tr><td colspan="7">${emptyState('risk', 'Nothing open', 'Open trades and their risk to stop show here.')}</td></tr>`);
 
   setHtml('risk-goals', goalsHtml());
 }

@@ -1,5 +1,7 @@
 # Bybit Derivatives Auto-Sync
 
+> **Since 2026-10-25 the sync covers several exchanges.** The Bybit logic described here now lives in a shared engine (`api/_exchange-engine.js`) plus a Bybit adapter (`api/_exchange-bybit.js`); the Sync button calls `api/exchange-sync.js` (was `api/bybit-sync.js`) and syncs every linked exchange. Binance: see [BINANCE_SETUP.md](BINANCE_SETUP.md). Where this guide says `_bybit-shared.js` / `syncBybitPositions()` / `bybit-sync.js`, read those new files. The rules themselves are unchanged.
+
 Automatically journal every Bybit derivatives position — opened, still open, or closed — into TradeLog. Covers both ways to run it (manual button vs. fully automated), the exact rules applied, setup, and the security model. Working code: `api/_bybit-shared.js`, `api/bybit-sync.js`, `api/bybit-cron.js`, `sql/schema.sql`.
 
 ## Two ways to run this
@@ -134,13 +136,13 @@ TRADELOG_TZ_OFFSET_MINUTES  — optional; your UTC offset in minutes (330 for IS
 
 **Vercel's built-in cron is plan-gated in a way that matters here:** the Hobby (free) plan only allows cron schedules that run **once per day**, and even that one run can fire anywhere within the scheduled hour, not at an exact time. Anything more frequent (`*/5 * * * *`, hourly, etc.) **fails at deploy time** on Hobby — not silently ignored, the whole deployment breaks. Per-minute schedules need Vercel Pro ($20/mo).
 
-That's exactly why this repo does **not** ship a `crons` block in `vercel.json` by default — adding one that's too frequent would break your next deploy if you're on Hobby, which is the likely case for a personal project.
+That's why the `crons` block in `vercel.json` only runs the keep-awake job (`/api/keep-alive`, six entries of once a day each) and **not** this sync — adding an entry that's too frequent would break your next deploy if you're on Hobby, which is the likely case for a personal project.
 
 **Option A — Vercel Cron, once a day (free, works on Hobby):**
 ```json
 "crons": [{ "path": "/api/bybit-cron", "schedule": "0 0 * * *" }]
 ```
-Add this to `vercel.json` yourself if once-daily is enough for you.
+Add this entry to the existing `crons` list in `vercel.json` yourself if once-daily is enough for you.
 
 **Option B — Vercel Cron, frequent (needs Pro):**
 ```json

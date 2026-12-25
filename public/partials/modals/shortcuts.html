@@ -1,7 +1,11 @@
 <!-- KEYBOARD SHORTCUTS (mirrors js/features/shortcuts.js) -->
 <div class="modal-overlay" id="shortcuts-modal">
-  <div class="modal" style="width:620px">
-    <div class="modal-title">⌨ Keyboard shortcuts</div>
+  <div class="modal form-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-head">
+      <div class="modal-title" id="shortcuts-title">Keyboard shortcuts</div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="shortcuts-modal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
     <div class="shortcut-list">
       <div class="shortcut-row"><span>Command palette</span><span><kbd>Ctrl</kbd> <kbd>K</kbd></span></div>
       <div class="shortcut-row"><span>Search trades</span><kbd>/</kbd></div>
@@ -10,13 +14,14 @@
       <div class="shortcut-row"><span>Deposit</span><kbd>D</kbd></div>
       <div class="shortcut-row"><span>Withdraw</span><kbd>W</kbd></div>
       <div class="shortcut-row"><span>Position calculator</span><kbd>C</kbd></div>
-      <div class="shortcut-row"><span>Sync Bybit</span><kbd>S</kbd></div>
+      <div class="shortcut-row"><span>Sync exchanges</span><kbd>S</kbd></div>
       <div class="shortcut-row"><span>Hide / show balances</span><kbd>H</kbd></div>
-      <div class="shortcut-row"><span>Collapse sidebar</span><kbd>[</kbd></div>
+      <div class="shortcut-row"><span>Light / dark theme</span><kbd>L</kbd></div>
+      <div class="shortcut-row"><span>Hide / show the summary bar</span><kbd>B</kbd></div>
       <div class="shortcut-row"><span>Close dialog</span><kbd>Esc</kbd></div>
       <div class="shortcut-row"><span>This list</span><kbd>?</kbd></div>
     </div>
-    <div class="section-title" style="margin:18px 0 8px">Go to — press <kbd>G</kbd> then</div>
+    <div class="form-section-title">Go to a page: press <kbd>G</kbd>, then</div>
     <div class="shortcut-list">
       <div class="shortcut-row"><span>Overview</span><kbd>O</kbd></div>
       <div class="shortcut-row"><span>Trade Log</span><kbd>T</kbd></div>
@@ -32,7 +37,8 @@
       <div class="shortcut-row"><span>Query builder</span><kbd>Q</kbd></div>
       <div class="shortcut-row"><span>Settings</span><kbd>S</kbd></div>
     </div>
-    <div class="modal-actions">
+    </div>
+    <div class="modal-foot">
       <button class="btn btn-primary" data-action="close-modal" data-modal="shortcuts-modal">Got it</button>
     </div>
   </div>

@@ -6,7 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('insights', {
-  title: 'Insights', subtitle: 'What separates your winners from your losers', icon: '✦', section: 'Trading', order: 4,
+  title: 'Insights', subtitle: 'What separates your winners from your losers', icon: 'insights', section: 'Trading', order: 4,
   render: renderInsightsPage,
 });
 
@@ -61,7 +61,7 @@ const GROUPERS = {
   hour:     { label: 'Hour closed',      fn: t => [t.closed_at ? `${String(new Date(t.closed_at).getHours()).padStart(2, '0')}:00` : '(no time)'], sortByName: true },
   session:  { label: 'Session',          fn: t => [sessionOf(t)] },
   hold:     { label: 'Holding time',     fn: t => [holdBucket(t)], order: ['< 1 hour', '1–4 hours', '4–24 hours', '1–7 days', '> 7 days', '(no times)'] },
-  source:   { label: 'Source',           fn: t => [t.source === 'bybit' ? 'Bybit sync' : t.source === 'import' ? 'Imported' : 'Manual'] },
+  source:   { label: 'Source',           fn: t => [sourceLabel(t.source)] },
 };
 
 function groupPerformance(closed, key) {
@@ -103,13 +103,13 @@ function renderGroupTable(closed) {
   const maxAbs = Math.max(...rows.map(r => Math.abs(r.net)), 1);
   body.innerHTML = rows.map(r => `<tr style="cursor:default">
     <td style="font-weight:600">${esc(r.name)}</td>
-    <td class="mono">${r.n}</td>
+    <td class="mono opt">${r.n}</td>
     <td class="mono">${r.winRate != null ? r.winRate.toFixed(0) + '%' : '—'}</td>
     <td class="mono ${r.net >= 0 ? 'green' : 'red'}"><span class="balance-val">${fmt(r.net)}</span></td>
-    <td><div class="bar-track"><div class="bar-fill ${r.net >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(r.net) / maxAbs * 100}%"></div></div></td>
+    <td class="opt"><div class="bar-track"><div class="bar-fill ${r.net >= 0 ? 'pos' : 'neg'}" style="width:${Math.abs(r.net) / maxAbs * 100}%"></div></div></td>
     <td class="mono ${r.avg >= 0 ? 'green' : 'red'}"><span class="balance-val">${fmt(r.avg)}</span></td>
-    <td class="mono">${r.avgR != null ? r.avgR.toFixed(2) + 'R' : '—'}</td>
-    <td class="mono" style="color:var(--muted)">${r.fees ? '$' + r.fees.toFixed(2) : '—'}</td>
+    <td class="mono opt">${r.avgR != null ? r.avgR.toFixed(2) + 'R' : '—'}</td>
+    <td class="mono opt" style="color:var(--muted)">${r.fees ? '$' + r.fees.toFixed(2) : '—'}</td>
   </tr>`).join('');
 }
 
@@ -181,22 +181,21 @@ function renderAdvancedMetrics(stats) {
   const num = (v, d = 2, suffix = '') => v == null || !isFinite(v) ? '—' : v.toFixed(d) + suffix;
   const cell = (label, value, sub, cls = '', tip = '') =>
     `<div class="metric" title="${esc(tip)}"><div class="stat-label">${label}</div><div class="metric-val ${cls}">${value}</div><div class="stat-sub">${sub}</div></div>`;
-  const side = s => s.n ? `${s.n} · ${num(s.wr, 0, '%')} win · ${fmt(s.pnl)}` : '—';
   el.innerHTML = [
-    cell('Sharpe ratio', num(m.sharpe), 'annualized, daily', m.sharpe > 1 ? 'green' : m.sharpe < 0 ? 'red' : '', 'Average daily return ÷ its volatility, ×√365, counting every calendar day. Above 1 is good, above 2 is excellent. Needs 5+ trading days.'),
-    cell('Sortino ratio', num(m.sortino), 'downside only', m.sortino > 1 ? 'green' : m.sortino < 0 ? 'red' : '', 'Like Sharpe, but only losing days count as risk.'),
-    cell('Profit factor', stats.profitFactor != null ? stats.profitFactor.toFixed(2) : '—', 'gross win ÷ gross loss', stats.profitFactor >= 1.5 ? 'green' : stats.profitFactor < 1 ? 'red' : ''),
+    cell('Sharpe ratio', num(m.sharpe), 'annualized, daily', m.sharpe < 0 ? 'red' : '', 'Average daily return ÷ its volatility, ×√365, counting every calendar day. Above 1 is good, above 2 is excellent. Needs 5+ trading days.'),
+    cell('Sortino ratio', num(m.sortino), 'downside only', m.sortino < 0 ? 'red' : '', 'Like Sharpe, but only losing days count as risk.'),
+    cell('Profit factor', stats.profitFactor != null ? stats.profitFactor.toFixed(2) : '—', 'gross win ÷ gross loss', stats.profitFactor != null && stats.profitFactor < 1 ? 'red' : ''),
     cell('Payoff ratio', num(m.payoff), 'avg win ÷ avg loss', '', 'How big your average winner is compared with your average loser.'),
-    cell('Expectancy (R)', stats.avgRR != null ? stats.avgRR.toFixed(2) + 'R' : '—', 'avg R per trade', stats.avgRR > 0 ? 'green' : stats.avgRR < 0 ? 'red' : '', 'Average R:R achieved — how many "risks" each trade makes or loses on average.'),
-    cell('Recovery factor', num(m.recovery), 'net P&L ÷ max drawdown', m.recovery > 2 ? 'green' : '', 'How many times over your profit covers your worst drawdown.'),
+    cell('Expectancy (R)', stats.avgRR != null ? stats.avgRR.toFixed(2) + 'R' : '—', 'avg R per trade', stats.avgRR < 0 ? 'red' : '', 'Average R:R achieved — how many "risks" each trade makes or loses on average.'),
+    cell('Recovery factor', num(m.recovery), 'net P&L ÷ max drawdown', '', 'How many times over your profit covers your worst drawdown.'),
     cell('Max drawdown', m.maxDdAmt ? bv('-' + fmtMoney(m.maxDdAmt).replace('-', '')) : '—', stats.maxDrawdown ? stats.maxDrawdown.toFixed(1) + '% of equity' : '—', 'red'),
     cell('Kelly %', num(m.kelly, 1, '%'), 'theoretical max risk', '', 'Kelly criterion from your win rate and payoff. Most traders risk a quarter of this or less.'),
-    cell('Avg hold — winners', m.avgHoldWin ? fmtDuration(m.avgHoldWin) : '—', 'open → close', 'green'),
-    cell('Avg hold — losers', m.avgHoldLoss ? fmtDuration(m.avgHoldLoss) : '—', 'open → close', 'red', 'Holding losers longer than winners is a classic leak.'),
-    cell('Longs', side(m.long), '', ''),
-    cell('Shorts', side(m.short), '', ''),
-    cell('Fees paid', m.feeSplit.total ? bv(fmtMoney(m.feeSplit.total)) : '—', m.feeSplit.total ? bv(feeSplitText(m.feeSplit)) : 'none recorded', 'amber',
-      'Every fee in this period, open trades included. "Other" = fees not split by side (Bybit reports one combined fee).'),
+    cell('Avg hold — winners', m.avgHoldWin ? fmtDuration(m.avgHoldWin) : '—', 'open to close'),
+    cell('Avg hold — losers', m.avgHoldLoss ? fmtDuration(m.avgHoldLoss) : '—', 'open to close', '', 'Holding losers longer than winners is a classic leak.'),
+    cell('Longs', m.long.n ? bv(fmt(m.long.pnl)) : '—', m.long.n ? `${m.long.n} trades, ${num(m.long.wr, 0, '%')} win` : 'none', m.long.pnl > 0 ? 'green' : m.long.pnl < 0 ? 'red' : ''),
+    cell('Shorts', m.short.n ? bv(fmt(m.short.pnl)) : '—', m.short.n ? `${m.short.n} trades, ${num(m.short.wr, 0, '%')} win` : 'none', m.short.pnl > 0 ? 'green' : m.short.pnl < 0 ? 'red' : ''),
+    cell('Fees paid', m.feeSplit.total ? bv(fmtMoney(m.feeSplit.total)) : '—', m.feeSplit.total ? bv(feeSplitText(m.feeSplit)) : 'none recorded', '',
+      'Every fee in this period, open trades included. "Other" = fees not split by side (exchange syncs report one combined fee).'),
     cell('Fees vs gross P&L', num(m.feeSplit.pctOfGross, 1, '%'), 'of profit before fees', m.feeSplit.pctOfGross > 25 ? 'red' : '',
       'How much of your gross profit (closed trades, before fees) went to fees.'),
   ].join('');
@@ -229,7 +228,7 @@ ${fmt(c.pnl)} · ${c.n} trade${c.n !== 1 ? 's' : ''}" tabindex="0"></div>`
     }
   });
   el.innerHTML = timed.length ? `<div style="overflow-x:auto"><div class="wh-grid">${html}</div></div>`
-    : emptyState('◷', 'No close times yet', 'Trades with a close time (Bybit sync fills it in; set it when logging) show up here by weekday and hour.');
+    : emptyState('clock', 'No close times yet', 'Trades with a close time (exchange sync fills it in; set it when logging) show up here by weekday and hour.');
   setText('wh-meta', timed.length < closed.length ? `${timed.length} of ${closed.length} trades have a close time` : 'Your local time');
 }
 
@@ -240,7 +239,7 @@ function renderPlanCompare(closed) {
   const side = (label, ts, cls) => {
     const w = ts.filter(t => t.status === 'Win').length, l = ts.filter(t => t.status === 'Loss').length;
     const net = sum(ts, t => t.pnl);
-    return `<div class="stat-card" style="box-shadow:none">
+    return `<div class="stat-card">
       <div class="stat-label">${label}</div>
       <div class="stat-val ${net >= 0 ? 'green' : 'red'}">${ts.length ? bv(fmt(net)) : '—'}</div>
       <div class="stat-sub">${ts.length} trades · ${w + l ? (w / (w + l) * 100).toFixed(0) + '% win' : '—'} · avg ${ts.length ? bv(fmt(net / ts.length)) : '—'}</div>
@@ -248,9 +247,9 @@ function renderPlanCompare(closed) {
   };
   const yes = closed.filter(t => t.followed_plan === true), no = closed.filter(t => t.followed_plan === false);
   el.innerHTML = yes.length + no.length
-    ? `<div class="grid-2">${side('✓ Followed plan', yes)}${side('✗ Broke plan', no)}</div>` + (yes.length && no.length
-      ? `<div class="goal-sub" style="margin-top:10px">Breaking your plan cost on average <strong>${bv(fmt(sum(no, t => t.pnl) / no.length - sum(yes, t => t.pnl) / yes.length))}</strong> per trade vs following it.</div>` : '')
-    : emptyState('✓', 'Not tracked yet', 'Mark "Followed my plan?" when logging or editing trades to compare.');
+    ? `<div class="strip two">${side('Followed plan', yes)}${side('Broke plan', no)}</div>` + (yes.length && no.length
+      ? `<div class="goal-sub">Breaking your plan cost on average <strong>${bv(fmt(sum(no, t => t.pnl) / no.length - sum(yes, t => t.pnl) / yes.length))}</strong> per trade vs following it.</div>` : '')
+    : emptyState('check', 'Not tracked yet', 'Mark "Followed my plan?" when logging or editing trades to compare.');
 }
 
 // ─── COST OF EACH MISTAKE ────────────────────────────────────────────────────

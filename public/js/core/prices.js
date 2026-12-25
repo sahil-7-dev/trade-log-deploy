@@ -147,9 +147,9 @@ function setPriceStatus(status) {
   const el = document.getElementById('price-status');
   if (!el) return;
   const map = {
-    fetching: { text: '⟳ Fetching prices…', color: 'var(--muted)' },
-    live:     { text: `● Live · ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`, color: 'var(--green)' },
-    error:    { text: '⚠ Price fetch failed', color: 'var(--amber)' },
+    fetching: { text: 'Fetching prices…', color: 'var(--muted)' },
+    live:     { text: `Live · ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`, color: 'var(--green)' },
+    error:    { text: 'Price fetch failed', color: 'var(--amber)' },
   };
   const s = map[status] || map.error;
   el.textContent = s.text;

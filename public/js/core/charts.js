@@ -10,20 +10,23 @@
 const MONTHLY_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
-(function applyChartTheme() {
+// Colors come from the current theme (CHART, js/core/components.js); runs
+// again on every theme change (features/appearance.js).
+function applyChartTheme() {
   if (!window.Chart) return;
   const d = Chart.defaults;
   d.color = CHART.muted;
-  d.font.family = "'JetBrains Mono', ui-monospace, monospace";
-  d.font.size = 10;
+  d.font.family = "'Inter', system-ui, sans-serif";
+  d.font.size = 13;
   d.borderColor = CHART.grid;
   d.maintainAspectRatio = false;
-  d.animation.duration = 450;
+  // no drawing animation for people who ask their system for less motion
+  d.animation = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 350 };
   d.plugins.legend.display = false;
   Object.assign(d.plugins.tooltip, {
-    backgroundColor: '#0b0d12', borderColor: '#2a2f40', borderWidth: 1, padding: 10, cornerRadius: 8,
-    titleColor: CHART.muted, titleFont: { weight: '500', size: 10 },
-    bodyColor: '#e8eaf0', bodyFont: { weight: '600', size: 11 }, boxPadding: 4, usePointStyle: true,
+    backgroundColor: CHART.tooltipBg, borderColor: CHART.border, borderWidth: 1, padding: 10, cornerRadius: 8,
+    titleColor: CHART.muted, titleFont: { weight: '500', size: 13 },
+    bodyColor: CHART.tooltipText, bodyFont: { weight: '600', size: 14 }, boxPadding: 4, usePointStyle: true,
   });
   d.plugins.legend.labels.usePointStyle = true;
   d.plugins.legend.labels.boxWidth = 10;
@@ -47,8 +50,11 @@ const MONTHLY_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
   d.scale.border.color = CHART.axis;
   d.scale.ticks.color = CHART.muted;
   d.scale.ticks.maxTicksLimit = 8;
+}
+applyChartTheme();
 
-  // Crosshair: a vertical hairline at the hovered X on line charts
+// Crosshair: a vertical hairline at the hovered X on line charts
+if (window.Chart) {
   Chart.register({
     id: 'crosshair',
     afterDraw(chart) {
@@ -58,11 +64,11 @@ const MONTHLY_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
       const x = active[0].element.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
       ctx.save();
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(185,188,203,0.35)'; ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = hexA(CHART.muted, 0.4); ctx.stroke();
       ctx.restore();
     },
   });
-})();
+}
 
 // ─── Formatting for axes & tooltips ──────────────────────────────────────────
 function fmtCompact(v) {
@@ -75,6 +81,23 @@ function fmtCompact(v) {
   return `${sign}${sym}${k.toFixed(k < 10 ? 2 : 0)}`;
 }
 const moneyAxis = { ticks: { callback: v => fmtCompact(v) } };
+
+// Phone layout (matches the 768px breakpoint in the CSS)
+const narrowQuery = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+const isNarrowScreen = () => !!(narrowQuery && narrowQuery.matches);
+
+// Charts measure their axis labels once, when drawn. Redraw the page on screen
+// when the web fonts arrive (labels measured in the fallback font get clipped)
+// and when a phone rotates across the breakpoint (some charts change shape).
+function redrawActivePageCharts() {
+  if (typeof renderCtx !== 'undefined' && renderCtx && PAGE_CHARTS[activePage] && PAGE_CHARTS[activePage].length) renderPage(activePage);
+}
+let fontRedrawTimer = null;
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
+  clearTimeout(fontRedrawTimer);
+  fontRedrawTimer = setTimeout(redrawActivePageCharts, 60);
+});
+if (narrowQuery && narrowQuery.addEventListener) narrowQuery.addEventListener('change', redrawActivePageCharts);
 const pctAxis = { ticks: { callback: v => v + '%' } };
 
 // ─── Ownership: which page's render created which chart ─────────────────────
@@ -162,7 +185,7 @@ function barChart(id, labels, data, { polarity = false, color = CHART.series[0],
       indexAxis: horizontal ? 'y' : 'x',
       plugins: { tooltip: { callbacks: { label: c => format(horizontal ? c.parsed.x : c.parsed.y) } } },
       scales: {
-        [catScale]: { grid: { display: false }, ticks: { autoSkip: !horizontal, maxRotation: 0 } },
+        [catScale]: { grid: { display: false }, ticks: { autoSkip: !horizontal, autoSkipPadding: 12, maxRotation: 0 } },
         [valueScale]: deepMerge({ grid: { color: CHART.grid } }, axis),
       },
     }, opts),
@@ -224,17 +247,21 @@ function bridgeChart(id, steps, { format = fmt, empty } = {}) {
     return [round2(from), round2(level)];
   });
   const colors = steps.map(s => s.kind === 'total' ? CHART.series[0] : s.value >= 0 ? CHART.profit : CHART.loss);
+  // Phones: bars run sideways so the long step names get a line each
+  const sideways = isNarrowScreen();
+  const catAxis = { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } };
   return makeChart(id, {
     type: 'bar',
     data: { labels: steps.map(s => s.label), datasets: [{ label: '', data: bars, backgroundColor: colors, borderSkipped: false, tableHidden: true, minBarLength: 4 },
       // invisible twin so the table view lists the signed step values
       { label: 'Amount', data: steps.map(s => round2(s.value)), hidden: true }] },
     options: {
+      indexAxis: sideways ? 'y' : 'x',
       plugins: { tooltip: { filter: c => c.datasetIndex === 0, callbacks: { label: c => {
         const s = steps[c.dataIndex];
         return s.kind === 'total' ? fmtMoney(s.value) : `${format(s.value)}  change`;
       } } } },
-      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } }, y: moneyAxis },
+      scales: sideways ? { y: catAxis, x: moneyAxis } : { x: catAxis, y: moneyAxis },
     },
   }, { empty: empty ?? !steps.some(s => s.value) });
 }
@@ -291,14 +318,14 @@ function renderHeatmapInto(gridId, year) {
   grid.innerHTML = pnlData.map((v, i) => {
     if (v === null) return `<div class="heatmap-cell" style="background:var(--chart-neutral);color:var(--muted)" data-tip="${MONTHLY_LABELS[i]} ${year}: no closed trades">–</div>`;
     const bg = divergingColor(v, maxAbs);
-    return `<div class="heatmap-cell" style="background:${bg};color:#fff" data-tip="${MONTHLY_LABELS[i]} ${year}: ${fmt(v)}" tabindex="0">${fmtHeatmapVal(v)}</div>`;
+    return `<div class="heatmap-cell" style="background:${bg};color:${heatInk(bg)}" data-tip="${MONTHLY_LABELS[i]} ${year}: ${fmt(v)}" tabindex="0">${fmtHeatmapVal(v)}</div>`;
   }).join('');
 }
 
 function renderHeatmap() {
   const y = new Date().getFullYear();
   const label = document.getElementById('heatmap-year-label');
-  if (label) label.textContent = '— ' + y;
+  if (label) label.textContent = String(y);
   renderHeatmapInto('heatmap', y);
 }
 
@@ -328,11 +355,15 @@ function renderYearHeat(containerId, year) {
   }
   const monthRow = months.map((m, i) => {
     const next = months[i + 1] ? months[i + 1].col : Math.ceil(cells.length / 7);
-    return `<span style="width:${(next - m.col) * 15}px">${MONTHLY_LABELS[m.m]}</span>`;
+    return `<span style="grid-column:${m.col + 1} / span ${Math.max(1, next - m.col)}">${MONTHLY_LABELS[m.m]}</span>`;
   }).join('');
-  el.innerHTML = `<div class="year-heat-months">${monthRow}</div>
-    <div class="year-heat">
+  // Months and days share one set of columns, so the labels stay over their
+  // weeks at any width (and scroll with them on a phone)
+  el.innerHTML = `<div class="year-heat">
       <div class="year-heat-days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
-      <div class="year-heat-grid">${cells.join('')}</div>
+      <div class="year-heat-scroll">
+        <div class="year-heat-months">${monthRow}</div>
+        <div class="year-heat-grid">${cells.join('')}</div>
+      </div>
     </div>`;
 }

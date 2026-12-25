@@ -5,8 +5,8 @@
       <p>Trading and investing together — what you own right now, and how much of it is gains (realized and on paper) versus money you put in.</p>
     </div>
     <div class="page-header-actions">
-      <button class="btn btn-ghost" data-action="open-funds" data-account="trading" data-kind="withdraw_bank">－ Withdraw</button>
-      <button class="btn btn-primary" data-action="open-funds" data-account="trading" data-kind="deposit">＋ Deposit</button>
+      <button class="btn btn-ghost" data-action="open-funds" data-account="trading" data-kind="withdraw_bank"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg>Withdraw</button>
+      <button class="btn btn-primary" data-action="open-funds" data-account="trading" data-kind="deposit"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Deposit</button>
     </div>
   </div>
 
@@ -22,7 +22,7 @@
         <span class="chart-meta" id="nw-where-meta"></span>
       </div>
       <div id="nw-where"></div>
-      <table style="margin-top:16px">
+      <table class="breakdown-table">
         <tbody id="nw-breakdown"></tbody>
       </table>
     </div>
@@ -30,20 +30,20 @@
       <div class="chart-header">
         <div class="chart-title">Gains <span class="chart-sub">realized = locked in · unrealized = on paper</span></div>
       </div>
-      <div class="table-scroll">
+      <div class="table-scroll flush">
         <table>
-          <thead><tr><th></th><th>Realized</th><th>Unrealized</th><th>Total</th></tr></thead>
+          <thead><tr><th></th><th class="num">Realized</th><th class="num">Unrealized</th><th class="num">Total</th></tr></thead>
           <tbody id="nw-gains-table"></tbody>
         </table>
       </div>
-      <div class="goal-sub" id="nw-gains-note" style="margin-top:12px;line-height:1.6"></div>
+      <div class="goal-sub" id="nw-gains-note"></div>
     </div>
   </div>
 
   <div class="chart-card">
     <div class="chart-header">
       <div class="chart-title">From money put in to net worth</div>
-      <button class="filter-btn chart-toggle" data-action="toggle-chart-table">⊞ Table</button>
+      <button class="filter-btn chart-toggle" data-action="toggle-chart-table" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-table"/></svg>Table</button>
     </div>
     <div class="chart-wrap" style="height:260px"><canvas id="nwBridgeChart" aria-label="Money put in, each kind of gain, and net worth"></canvas></div>
   </div>
@@ -51,7 +51,7 @@
   <div class="chart-card">
     <div class="chart-header">
       <div class="chart-title">Net worth over time <span class="chart-sub" id="nw-history-meta"></span></div>
-      <button class="filter-btn chart-toggle" data-action="toggle-chart-table">⊞ Table</button>
+      <button class="filter-btn chart-toggle" data-action="toggle-chart-table" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-table"/></svg>Table</button>
     </div>
     <div class="chart-wrap" style="height:260px"><canvas id="nwHistoryChart" aria-label="Net worth and money put in over time"></canvas></div>
   </div>

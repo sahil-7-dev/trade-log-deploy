@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// Start-up. Loads the page + modal HTML, builds the sidebar from the page
-// registry, then restores the session (or enters demo mode). Fires
+// Start-up. Loads the page + modal HTML, builds the header menus from the
+// page registry, then restores the session (or enters demo mode). Fires
 // "app-ready" on window when the first render is done.
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -24,11 +24,11 @@
     const msg = location.protocol === 'file:'
       ? 'TradeLog can’t run from a file opened on disk. In a terminal in the project folder run <code>npm run dev</code>, then open <a href="http://localhost:3000">http://localhost:3000</a>.'
       : 'Could not load the app page files — check your connection and reload.';
-    document.body.insertAdjacentHTML('afterbegin', `<div class="app-banner danger" style="font-size:14px;padding:16px 24px"><span>${msg}</span></div>`);
+    document.body.insertAdjacentHTML('afterbegin', `<div class="app-banner danger" style="font-size:15.5px;padding:16px 24px"><span>${msg}</span></div>`);
     return;
   }
   buildNav();
-  try { if (localStorage.getItem('sidebar_collapsed') === '1') document.body.classList.add('sidebar-collapsed'); } catch (e) { /* convenience only */ }
+  applySummaryCollapsed(summaryCollapsed()); // remembered from last time (features/appearance.js)
   renderPresets();
   renderSchema();
   renderConditions();
@@ -36,9 +36,20 @@
   syncRangeControls();
   updateFxTooltip();
   refreshFxRate();
-  // Open the page in the URL (#/risk etc.), without adding a history entry
-  showPage(pageFromHash() || 'dashboard', null, { push: false });
+  // Open the page in the URL (/app/risk), without adding a history entry. An
+  // unknown address or an old #/risk link is rewritten to the page's own URL;
+  // anything else in the hash (a password-reset link's tokens) is left alone.
+  // Landing page "Sign in" / "Create account" links arrive as app.html#signin
+  // (a hash survives the app.html → /app redirect; ?signin is accepted too)
+  const params = new URLSearchParams(location.search);
+  const wantsAuth = params.has('signin') || params.has('signup') || /^#sign(in|up)$/.test(location.hash);
+  if (/^#sign(in|up)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  const initial = pageFromUrl();
+  const legacyHash = /^#\/[\w-]+/.test(location.hash);
+  showPage(initial || 'dashboard', null, { push: false, replace: PATH_ROUTING && (!initial || legacyHash) });
   await restoreSessionOrDemo();
+  if (wantsAuth && isDemoMode) goToAuthFromDemo();
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   window.dispatchEvent(new Event('app-ready'));
 })();
 

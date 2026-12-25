@@ -229,3 +229,29 @@ $$;
 revoke all on function is_display_name_available(text) from public;
 grant execute on function is_display_name_available(text) to authenticated;
 
+-- Keeps a free Supabase project from being paused after ~7 quiet days:
+-- api/keep-alive.js calls keep_alive_ping() several times a day. One row, no
+-- policies on purpose — it can only be changed through the function.
+create table keep_alive (
+  id         boolean primary key default true check (id),  -- only one row can exist
+  last_ping  timestamptz not null default now(),
+  pings      bigint not null default 0
+);
+
+alter table keep_alive enable row level security;
+revoke all on keep_alive from anon, authenticated;
+
+create or replace function keep_alive_ping()
+returns timestamptz
+language sql
+security definer
+set search_path = public
+as $$
+  insert into keep_alive (id, last_ping, pings) values (true, now(), 1)
+  on conflict (id) do update set last_ping = now(), pings = keep_alive.pings + 1
+  returning last_ping;
+$$;
+
+revoke all on function keep_alive_ping() from public;
+grant execute on function keep_alive_ping() to anon, authenticated;
+

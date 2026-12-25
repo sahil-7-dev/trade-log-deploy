@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('calendar', {
-  title: 'P&L Calendar', subtitle: 'Every trading day at a glance', icon: '▦', section: 'Tools', order: 30,
+  title: 'P&L Calendar', subtitle: 'Every trading day at a glance', icon: 'calendar', section: 'Tools', order: 30, path: 'pnl-calendar',
   // re-renders after any data change also refresh an open day panel
   render: () => { renderYearActivity(); renderCalendar(); renderDayPanel(); renderDailyPnlLog(); },
 });
@@ -61,11 +61,11 @@ function renderDailyPnlLog() {
     const isToday = d === today;
 
     return `<tr style="${isToday ? 'background:var(--surface2);' : ''}cursor:pointer" data-action="cal-goto-day" data-date="${d}">
-      <td class="mono" style="color:var(--muted)">${d}${isToday ? ' <span style="color:var(--amber);font-size:9px">TODAY</span>' : ''}${d > today ? ' <span style="color:var(--amber);font-size:9px" data-tip="This trade is dated in the future — check its date">FUTURE DATE</span>' : ''}</td>
-      <td style="color:var(--muted);font-size:11px">${dayName}</td>
-      <td class="mono">${trades.length}</td>
-      <td class="mono green">${wins > 0 ? wins + 'W' : '—'}</td>
-      <td class="mono red">${losses > 0 ? losses + 'L' : '—'}</td>
+      <td class="mono" style="color:var(--muted)">${d}${isToday ? ' <span class="badge badge-open">Today</span>' : ''}${d > today ? ' <span class="badge badge-open" data-tip="This trade is dated in the future — check its date">Future date</span>' : ''}</td>
+      <td class="muted opt">${dayName}</td>
+      <td class="mono opt">${trades.length}</td>
+      <td class="mono opt">${wins > 0 ? wins + 'W' : '—'}</td>
+      <td class="mono opt">${losses > 0 ? losses + 'L' : '—'}</td>
       <td class="mono ${dayPnl > 0 ? 'green' : dayPnl < 0 ? 'red' : ''}"><span class="balance-val">${fmt(dayPnl)}</span></td>
       <td class="mono ${cum > 0 ? 'green' : cum < 0 ? 'red' : ''}"><span class="balance-val">${fmt(cum)}</span></td>
     </tr>`;
@@ -80,7 +80,7 @@ function calGotoDay(dateStr) {
   calSelectedDay = d.getDate();
   renderCalendar();
   renderDayPanel();
-  // The page scrolls inside .content — bring the day's trades into view
+  // Bring the day's trades into view
   const panel = document.getElementById('cal-day-trades');
   (panel && panel.style.display !== 'none' ? panel : document.getElementById('cal-grid')).scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -122,7 +122,7 @@ function renderCalendarGrid() {
   const maxAbs = Math.max(...Object.values(dayMap).map(ts => Math.abs(ts.reduce((s, t) => s + t.pnl, 0))), 1);
 
   let cells = '';
-  for (let i = 0; i < firstDay; i++) cells += `<div style="height:72px;border-radius:6px"></div>`;
+  for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
 
   for (let d = 1; d <= daysInMonth; d++) {
     const trades = dayMap[d] || [];
@@ -135,7 +135,7 @@ function renderCalendarGrid() {
     const isFuture = new Date(calYear, calMonth, d) > now;
 
     let bg = isFuture ? 'transparent' : 'var(--faint)';
-    let border = isToday ? 'var(--amber)' : isSelected ? 'var(--green)' : 'var(--border)';
+    let border = isToday ? 'var(--text)' : 'transparent';
     let pnlStr = '';
 
     if (hasTrades) {
@@ -149,14 +149,15 @@ function renderCalendarGrid() {
       else if (absPnl >= 1) dispPnl = fmt(dayPnl, 0);
       else dispPnl = fmt(dayPnl, 2); // small amounts like $0.11
 
-      pnlStr = `<div class="cal-cell-pnl balance-val" style="color:#fff; font-size:${absPnl < 1 ? '9px' : '10px'}">${dispPnl}</div>
-                <div class="cal-cell-trades" style="color:#fff;opacity:0.75">${trades.length}t</div>`;
+      const ink = heatInk(bg);
+      pnlStr = `<div class="cal-cell-pnl balance-val" style="color:${ink}">${dispPnl}</div>
+                <div class="cal-cell-trades" style="color:${ink}">${trades.length} trade${trades.length !== 1 ? 's' : ''}</div>`;
     }
 
     cells += `<div class="cal-cell ${isSelected ? 'active-day' : ''}"
-      style="background:${bg};border:1px solid ${border};opacity:${isFuture ? '0.3' : '1'}"
+      style="background:${bg};border:1px solid ${border};opacity:${isFuture ? '0.55' : '1'}"
       data-action="cal-select-day" data-day="${d}">
-      <div class="cal-cell-date" style="color:${isToday ? 'var(--amber)' : 'var(--muted)'};font-weight:${isToday ? '700' : '400'}">${d}</div>
+      <div class="cal-cell-date" style="color:${hasTrades ? heatInk(bg) : isToday ? 'var(--text)' : 'var(--muted)'};font-weight:${isToday ? '700' : '500'}">${d}</div>
       ${pnlStr}
     </div>`;
   }
@@ -187,9 +188,9 @@ function renderCalendar() {
   const statsEl = document.getElementById('cal-stats-row');
   if (statsEl) statsEl.innerHTML = [
     { label: 'Month P&L', val: `<span class="balance-val">${fmt(allPnl)}</span>`, cls: allPnl >= 0 ? 'green' : 'red' },
-    { label: 'Profit Days', val: profitDays, cls: 'green' },
-    { label: 'Loss Days', val: lossDays, cls: 'red' },
-    { label: 'Total Trades', val: totalTrades, cls: '' },
+    { label: 'Profit days', val: profitDays, cls: '' },
+    { label: 'Loss days', val: lossDays, cls: '' },
+    { label: 'Trades closed', val: totalTrades, cls: '' },
   ].map(s => `<div class="cal-stat"><div class="cal-stat-label">${s.label}</div><div class="cal-stat-val ${s.cls}">${s.val}</div></div>`).join('');
 
   renderCalendarGrid();
@@ -220,16 +221,16 @@ function renderDayPanel() {
 
   const dateStr = new Date(calYear, calMonth, calSelectedDay).toLocaleDateString('default', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const dayPnl = dayTrades.reduce((s, t) => s + t.pnl, 0);
-  title.innerHTML = `${dateStr} &nbsp;<span class="balance-val" style="font-family:var(--mono);font-size:11px;color:${dayPnl >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(dayPnl)}</span> <span class="chart-sub">${dayTrades.length} closed</span>`;
+  title.innerHTML = `${dateStr} &nbsp;<span class="balance-val" style="font-family:var(--mono);font-size:13px;color:${dayPnl >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(dayPnl)}</span> <span class="chart-sub">${dayTrades.length} closed</span>`;
 
-  const partialNote = partials.length ? `<tr><td colspan="7" style="color:var(--muted);font-size:11px;white-space:normal">
+  const partialNote = partials.length ? `<tr><td colspan="7" style="color:var(--muted);font-size:13px;white-space:normal">
     Also partly closed this day: ${partials.map(({ t, f }) => `${esc(t.symbol)} ${fmt((parseFloat(f.pnl) || 0) - (parseFloat(f.fee) || 0))}`).join(', ')} —
     counted on the day those trades fully close.</td></tr>` : '';
   body.innerHTML = dayTrades.map(t => `<tr>
     <td style="font-weight:600">${esc(t.symbol)}</td>
     <td><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${esc(t.dir)}</span></td>
-    <td class="mono">${fmtPx(t.entry)}</td>
-    <td class="mono">${t.exit != null ? fmtPx(t.exit) : '—'}</td>
+    <td class="mono opt">${fmtPx(t.entry)}</td>
+    <td class="mono opt">${t.exit != null ? fmtPx(t.exit) : '—'}</td>
     <td class="mono ${t.pnl > 0 ? 'green' : t.pnl < 0 ? 'red' : ''}"><span class="balance-val">${fmt(t.pnl)}</span></td>
     <td class="mono">${t.rr != null ? t.rr.toFixed(2) + 'R' : '—'}</td>
     <td><span class="badge ${t.status === 'Win' ? 'badge-win' : t.status === 'Loss' ? 'badge-loss' : t.status === 'Breakeven' ? 'badge-breakeven' : 'badge-open'}">${esc(t.status)}</span></td>

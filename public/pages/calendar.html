@@ -10,9 +10,9 @@
     <div class="chart-header">
       <div class="chart-title">Year activity <span class="chart-sub">one square per day</span></div>
       <div class="chart-tools">
-        <button data-action="cal-year-prev" class="filter-btn" aria-label="Previous year">‹</button>
-        <span id="cal-year-label" class="chart-meta" style="min-width:40px;text-align:center"></span>
-        <button data-action="cal-year-next" class="filter-btn" aria-label="Next year">›</button>
+        <button data-action="cal-year-prev" class="icon-btn" aria-label="Previous year"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <span id="cal-year-label" class="period-label"></span>
+        <button data-action="cal-year-next" class="icon-btn" aria-label="Next year"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </div>
     <div id="year-heat"></div>
@@ -22,18 +22,18 @@
   <div class="chart-card">
     <div class="chart-header">
       <div class="chart-title">Month</div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button data-action="cal-prev-month" class="filter-btn" aria-label="Previous month">‹</button>
-        <span id="cal-month-label" style="font-family:var(--mono);font-size:12px;font-weight:600;min-width:120px;text-align:center"></span>
-        <button data-action="cal-next-month" class="filter-btn" aria-label="Next month">›</button>
+      <div class="chart-tools">
+        <button data-action="cal-prev-month" class="icon-btn" aria-label="Previous month"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <span id="cal-month-label" class="period-label wide"></span>
+        <button data-action="cal-next-month" class="icon-btn" aria-label="Next month"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </div>
-    <div id="cal-stats-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px"></div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px">
-      <div class="hm-month">SUN</div><div class="hm-month">MON</div><div class="hm-month">TUE</div><div class="hm-month">WED</div>
-      <div class="hm-month">THU</div><div class="hm-month">FRI</div><div class="hm-month">SAT</div>
+    <div id="cal-stats-row" class="cal-stats"></div>
+    <div class="cal-week">
+      <div class="hm-month">Sun</div><div class="hm-month">Mon</div><div class="hm-month">Tue</div><div class="hm-month">Wed</div>
+      <div class="hm-month">Thu</div><div class="hm-month">Fri</div><div class="hm-month">Sat</div>
     </div>
-    <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
+    <div id="cal-grid" class="cal-grid"></div>
   </div>
 
   <!-- Clicked day detail -->
@@ -41,7 +41,7 @@
     <div class="table-header"><div class="table-title" id="cal-day-title">Trades</div></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Symbol</th><th>Direction</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th>RR</th><th>Status</th></tr></thead>
+        <thead><tr><th>Symbol</th><th>Side</th><th class="num opt">Entry</th><th class="num opt">Exit</th><th class="num">P&amp;L</th><th class="num">R</th><th>Status</th></tr></thead>
         <tbody id="cal-day-body"></tbody>
       </table>
     </div>
@@ -51,11 +51,11 @@
   <div class="table-card">
     <div class="table-header">
       <div class="table-title">Daily P&amp;L log</div>
-      <div class="chart-meta">Each row = one trading day · click to open it</div>
+      <div class="chart-meta">Click a day to see its trades</div>
     </div>
     <div class="table-scroll capped">
       <table>
-        <thead><tr><th>Date</th><th>Day</th><th>Trades</th><th>Wins</th><th>Losses</th><th>Daily P&amp;L</th><th>Cumulative</th></tr></thead>
+        <thead><tr><th>Date</th><th class="opt">Day</th><th class="num opt">Trades</th><th class="num opt">Wins</th><th class="num opt">Losses</th><th class="num">Daily P&amp;L</th><th class="num">Cumulative</th></tr></thead>
         <tbody id="daily-pnl-body"></tbody>
       </table>
     </div>

@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('schema', {
-  title: 'Database Schema', subtitle: 'Supabase tables and setup SQL', icon: '⛁', section: 'Tools', order: 99, nav: false,
+  title: 'Database Schema', subtitle: 'Supabase tables and setup SQL', icon: 'database', section: 'Tools', order: 99, nav: false,
   render: () => {},
 });
 
@@ -238,6 +238,32 @@ $$;
 
 revoke all on function is_display_name_available(text) from public;
 grant execute on function is_display_name_available(text) to authenticated;
+
+-- Keeps a free Supabase project from being paused after ~7 quiet days:
+-- api/keep-alive.js calls keep_alive_ping() several times a day. One row, no
+-- policies on purpose — it can only be changed through the function.
+create table keep_alive (
+  id         boolean primary key default true check (id),  -- only one row can exist
+  last_ping  timestamptz not null default now(),
+  pings      bigint not null default 0
+);
+
+alter table keep_alive enable row level security;
+revoke all on keep_alive from anon, authenticated;
+
+create or replace function keep_alive_ping()
+returns timestamptz
+language sql
+security definer
+set search_path = public
+as $$
+  insert into keep_alive (id, last_ping, pings) values (true, now(), 1)
+  on conflict (id) do update set last_ping = now(), pings = keep_alive.pings + 1
+  returning last_ping;
+$$;
+
+revoke all on function keep_alive_ping() from public;
+grant execute on function keep_alive_ping() to anon, authenticated;
 `;
 
 const TRADES_COLS = [
@@ -255,7 +281,7 @@ const TRADES_COLS = [
   { name: 'pnl', type: 'numeric', desc: 'Auto-calculated by DB (generated column)' },
   { name: 'rr', type: 'numeric', desc: 'Risk/reward achieved — set on close' },
   { name: 'status', type: 'text', desc: 'Auto-calculated from NET P&L: Open | Win | Loss | Breakeven' },
-  { name: 'source', type: 'text', desc: 'manual | bybit' },
+  { name: 'source', type: 'text', desc: 'manual | import | bybit | binance' },
   { name: 'external_id', type: 'text', desc: 'Exchange position/order key — null for manual trades' },
   { name: 'setup', type: 'text', desc: 'Strategy / setup name' },
   { name: 'notes', type: 'text', desc: 'Trade notes' },
@@ -263,7 +289,7 @@ const TRADES_COLS = [
   { name: 'original_size', type: 'numeric', desc: 'Full size before any partial close' },
   { name: 'closes', type: 'jsonb', desc: 'Every close of this trade (partials + final)' },
   { name: 'fees', type: 'numeric', desc: 'Exchange + funding fees' },
-  { name: 'buy_fee / sell_fee', type: 'numeric', desc: 'How much of the fees was the buy / sell side — empty for Bybit trades' },
+  { name: 'buy_fee / sell_fee', type: 'numeric', desc: 'How much of the fees was the buy / sell side — empty for exchange-synced trades' },
   { name: 'net_pnl', type: 'numeric', desc: 'Auto-calculated: P&L minus fees' },
   { name: 'opened_at / closed_at', type: 'timestamptz', desc: 'When the position opened / fully closed' },
   { name: 'mistakes / emotion', type: 'text[] / text', desc: 'Journaling' },

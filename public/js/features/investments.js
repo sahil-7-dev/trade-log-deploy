@@ -18,7 +18,7 @@ function openEditInvestment(id) {
   if (!h) return;
   investModalMode = 'edit';
   document.getElementById('invest-modal-title').textContent = 'Edit Investment';
-  document.getElementById('add-invest-btn').textContent = 'Save Changes';
+  document.getElementById('add-invest-btn').textContent = 'Save changes';
   document.getElementById('i-edit-id').value = id;
   document.getElementById('i-symbol').value = h.symbol;
   document.getElementById('i-type').value = h.type;
@@ -246,15 +246,16 @@ function openClosePosition(id) {
   document.getElementById('cp-qty').value = h.qty;
   document.getElementById('cp-type').value = 'full';
 
+  document.getElementById('close-position-title').textContent = `Sell ${h.symbol}`;
   document.getElementById('close-pos-info').innerHTML = `
-    <div><div style="color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:0.5px">Symbol</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px">${esc(h.symbol)}</div></div>
-    <div><div style="color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:0.5px">Holdings</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px">${h.qty} units</div></div>
-    <div><div style="color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:0.5px">Avg Buy Price</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px">${fmtPrice(h.buyPrice)}</div></div>
-    <div><div style="color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:0.5px">Current Price</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;color:${h.livePrice ? 'var(--green)' : 'var(--text)'}">${fmtPrice(h.curPrice)}${h.livePrice ? ' ●' : ''}</div></div>
+    <div><span>Holding</span><strong>${h.qty} units</strong></div>
+    <div><span>Avg buy price</span><strong>${fmtPrice(h.buyPrice)}</strong></div>
+    <div><span>Current price${h.livePrice ? ' · live' : ''}</span><strong class="${h.livePrice ? 'green' : ''}">${fmtPrice(h.curPrice)}</strong></div>
+    <div><span>Value now</span><strong>${fmtMoney(h.qty * h.curPrice)}</strong></div>
   `;
 
   updateClosePnl();
-  document.getElementById('close-position-modal').classList.add('open');
+  openModal('close-position-modal');
 }
 
 function onCloseTypeChange() {
@@ -317,7 +318,7 @@ async function submitClosePosition() {
   const proceeds    = exitPrice * qtySold;
 
   const btn = document.getElementById('cp-submit-btn');
-  btn.textContent = 'Processing…'; btn.disabled = true;
+  btn.textContent = 'Selling…'; btn.disabled = true;
 
   try {
     // Decided by the qty sold, never the dropdown alone: "Full" with a smaller
@@ -371,7 +372,7 @@ async function submitClosePosition() {
     toast(e.message, 'err');
   }
 
-  btn.textContent = 'Close Position'; btn.disabled = false;
+  btn.textContent = 'Sell'; btn.disabled = false;
 }
 
 // ─── UNDO A CLOSED POSITION ───────────────────────────────────────────────────
@@ -429,13 +430,13 @@ function renderRealizedHistory() {
 
   body.innerHTML = realizedHistory.map(r => `<tr>
     <td class="mono" style="color:var(--muted)">${esc(r.date)}</td>
-    <td style="font-weight:600">${esc(r.symbol)} <span style="font-size:9px;color:var(--muted)">${esc(r.closeType)}</span></td>
-    <td class="mono">${r.qtySold}</td>
-    <td class="mono" style="color:var(--muted)">${fmtPrice(r.avgCost)}</td>
-    <td class="mono">${fmtPrice(r.exitPrice)}</td>
+    <td style="font-weight:600">${esc(r.symbol)} <span class="holding-type">${esc(r.closeType)}</span></td>
+    <td class="mono opt">${r.qtySold}</td>
+    <td class="mono opt" style="color:var(--muted)">${fmtPrice(r.avgCost)}</td>
+    <td class="mono opt">${fmtPrice(r.exitPrice)}</td>
     <td class="mono ${r.realizedPnl >= 0 ? 'green' : 'red'}"><span class="balance-val">${fmt(r.realizedPnl)}</span></td>
-    <td class="mono"><span class="balance-val">${fmtMoney(r.proceeds)}</span></td>
-    <td><button class="btn-close-mini" data-action="undo-realized" data-id="${esc(r.id)}" title="Undo this sale">Undo</button></td>
+    <td class="mono opt"><span class="balance-val">${fmtMoney(r.proceeds)}</span></td>
+    <td><div class="row-actions">${actionBtn('undo-realized', r.id, { icon: 'undo', label: 'Undo', title: 'Undo this sale' })}</div></td>
   </tr>`).join('');
 }
 ACTIONS['undo-realized'] = el => undoRealizedPosition(el.dataset.id);

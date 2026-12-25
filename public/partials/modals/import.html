@@ -1,39 +1,44 @@
 <!-- CSV IMPORT -->
 <div class="modal-overlay" id="import-modal">
-  <div class="modal" style="width:760px">
-    <div class="modal-title">Import Trades from CSV</div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6">
+  <div class="modal form-modal lg" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-head">
+      <div class="modal-title" id="import-title">Import trades from CSV</div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="import-modal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+    <div class="modal-intro">
       Works with TradeLog's own export and most exchange / spreadsheet exports. Columns are matched automatically — check them below.
       Trades already in your journal (same date, symbol, direction, entry, exit and size) are skipped.
     </div>
     <div class="form-grid">
       <div class="form-group full">
-        <input type="file" id="import-file" accept=".csv,text/csv" class="form-input">
+        <input type="file" id="import-file" accept=".csv,text/csv" class="form-input" aria-label="CSV file">
       </div>
       <div class="form-group">
-        <label class="form-label">Date format (for dd/mm vs mm/dd)</label>
+        <label class="form-label" for="import-date-format">Date format</label>
         <select class="form-select" id="import-date-format">
           <option value="dmy">Day first — 25/10/2026</option>
           <option value="mdy">Month first — 10/25/2026</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Asset type if not in file</label>
+        <label class="form-label" for="import-default-type">Asset type if not in the file</label>
         <select class="form-select" id="import-default-type"><option>Crypto</option><option>Forex</option><option>Stocks</option></select>
       </div>
       <div class="form-group full">
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer">
-          <input type="checkbox" id="import-dir-closing"> Direction column is the <em>closing</em> side (Sell closes a Long — e.g. Bybit's closed P&L export)
+        <label class="checkbox-row">
+          <input type="checkbox" id="import-dir-closing"> <span>Direction column is the <em>closing</em> side (Sell closes a Long, as in Bybit's closed P&amp;L export)</span>
         </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin-top:6px">
-          <input type="checkbox" id="import-add-balance"> Add the imported trades' P&L to my trading balance
+        <label class="checkbox-row">
+          <input type="checkbox" id="import-add-balance"> <span>Add the imported trades' P&amp;L to my trading balance</span>
         </label>
       </div>
     </div>
-    <div class="form-grid import-mapping" id="import-mapping" style="margin-top:14px;grid-template-columns:repeat(4,1fr)"></div>
-    <div id="import-summary" style="font-size:11px;color:var(--amber);margin:14px 0 8px;font-family:var(--mono)"></div>
-    <div id="import-preview" style="overflow:auto"></div>
-    <div class="modal-actions">
+    <div class="form-grid import-mapping" id="import-mapping"></div>
+    <div id="import-summary" class="import-summary"></div>
+    <div id="import-preview" class="table-scroll flush"></div>
+    </div>
+    <div class="modal-foot">
       <button class="btn btn-ghost" data-action="close-modal" data-modal="import-modal">Cancel</button>
       <button class="btn btn-primary" id="import-submit" data-action="submit-import" disabled>Import</button>
     </div>

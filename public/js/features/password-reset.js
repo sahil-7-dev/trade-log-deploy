@@ -11,7 +11,9 @@ async function sendPasswordReset() {
   if (!email) return setAuthMsg('Enter your email above first, then click "Forgot password?"', 'red');
   setAuthMsg('Sending reset link…', 'muted');
   try {
-    const redirect = encodeURIComponent(location.origin + location.pathname);
+    // Back to the app's home (/app); if Supabase doesn't allow that address it
+    // falls back to the Site URL, and the landing page forwards the link on
+    const redirect = encodeURIComponent(location.origin + (PATH_ROUTING ? APP_BASE : location.pathname));
     const res = await fetch(`${SUPABASE_URL}/auth/v1/recover?redirect_to=${redirect}`, {
       method: 'POST', headers: SB_HEADERS, body: JSON.stringify({ email }),
     });

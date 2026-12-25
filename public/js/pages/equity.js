@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('equity', {
-  title: 'Equity', subtitle: 'Account balance and growth over time', icon: '↗', section: 'Investing', order: 11,
+  title: 'Equity', subtitle: 'Account balance and growth over time', icon: 'equity', section: 'Investing', order: 11,
   render: renderEquityPage,
 });
 

@@ -11,6 +11,18 @@ function loadProfile() {
   const nameEl = document.getElementById('sidebar-name');
   if (nameEl) nameEl.textContent = profileName || 'Set your name';
 
+  const initials = profileName ? profileName.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
+  // Header account button: photo, or initials
+  const headerAvatar = document.getElementById('header-avatar');
+  if (headerAvatar) {
+    headerAvatar.textContent = '';
+    if (profilePhoto) {
+      const img = document.createElement('img');
+      img.src = profilePhoto; img.alt = '';
+      headerAvatar.appendChild(img);
+    } else headerAvatar.textContent = initials;
+  }
+
   const imgEl  = document.getElementById('profile-avatar-img');
   const initEl = document.getElementById('profile-avatar-initials');
   if (!imgEl || !initEl) return;
@@ -19,7 +31,6 @@ function loadProfile() {
     initEl.style.display = 'none';
   } else {
     imgEl.style.display = 'none'; initEl.style.display = '';
-    const initials = profileName ? profileName.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
     initEl.textContent = initials;
   }
 }
@@ -38,7 +49,7 @@ function openProfileModal_internal() {
     imgEl.style.display = 'none'; initEl.style.display = '';
     initEl.textContent = profileName ? profileName.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) : '?';
   }
-  document.getElementById('profile-modal').classList.add('open');
+  openModal('profile-modal');
 }
 
 function handleProfilePhoto(input) {

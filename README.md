@@ -64,13 +64,18 @@ Note the two balances track different things by design: **cash balance** is a bu
 
 **Net Worth**
 - One page for everything you own across both accounts: total net worth, where it sits (trading balance, realized partial closes, open P&L, cash, holdings), realized vs unrealized gains per account, and money put in vs gains
-- A bridge chart from money put in to net worth, net worth over time, and today's change — also on an Overview card and in the sidebar
+- A bridge chart from money put in to net worth, net worth over time, and today's change — also on an Overview card and in the status strip at the top of every page
 - The numbers always reconcile: net worth = money put in + gains, and deposits, withdrawals, transfers, buys and sales each move exactly the parts they should
 
 **Interface**
-- Overview page led by one hero number (net P&L for the period, vs the previous period) with KPI tiles that carry running sparklines and change badges, plus a Daily P&L chart, open positions and recent trades
+- Overview page led by one hero number (net P&L for the period, vs the previous period) and a **trade tape** — your last 40 closed trades as one bar each, up or down by net P&L; click a bar to open the trade — with KPI tiles that carry running sparklines and change badges, plus a Daily P&L chart, open positions and recent trades
 - Pages: **Insights** (performance by any dimension, weekday × hour heatmap, mistake cost, discipline, holding time vs result, sessions), **Risk** (drawdown chart, rolling 20-trade win rate & expectancy, R-multiple distribution, open exposure and risk to stops), **Net Worth**, **Money** (balances, cash-flow chart, net deposits, full funds history), **Equity**, **Yearly Recap**, **P&L Calendar**, **Query Builder** and a full **Settings** page
-- Command palette (**Ctrl/⌘ K**) for pages, actions and trades; keyboard shortcuts (**?** lists them, **G** then a letter to jump); collapsible sidebar; URL per page (back button works)
+- **Sidebar navigation** with every page in view, grouped by area (Trading, Investing, Money, Tools), and a summary strip (net worth, today's P&L, open trades, win rate) you can hide. On phones: a tab bar with a big “log trade” button, and trade tables that turn into a readable list
+- **Color means money.** Green and red are used only for profit and loss; buttons and selected items are neutral, so the numbers stand out
+- **Light and dark themes** — follows your system by default; switch with the moon / sun button, **L**, or Settings → Display
+- **A real URL per page** (`/app/trades`, `/app/net-worth`…) — bookmark it, open it in a new tab, back button works; old `#/risk` links still open
+- Command palette (**Ctrl/⌘ K**) for pages, actions and trades; keyboard shortcuts (**?** lists them, **G** then a letter to jump)
+- **Public landing page** at `/` built for search engines (meta + Open Graph tags, structured data, sitemap, robots.txt); the app itself is kept out of search results
 - Every chart can flip to a data table; hover tooltips on heat cells; empty states that tell you what to do next
 
 **Analytics & Tools**
@@ -109,7 +114,11 @@ Note the two balances track different things by design: **cash balance** is a bu
 
 **Strict CSP, no inline scripts.** `vercel.json` sets a locked-down `Content-Security-Policy` (`script-src 'self'` plus the Chart.js CDN — no `unsafe-inline`, no `unsafe-eval`). Every interactive element uses `data-action="..."` attributes routed through a single set of delegated `click`/`change`/`input`/`keydown` listeners (`js/core/events.js`), instead of inline `onclick` handlers — so the CSP stays strict without sacrificing functionality. Feature and page files register their handlers in shared tables (`ACTIONS`, `CHANGE_HANDLERS`, … in `js/core/ui.js`).
 
-**Pages are modules; only the visible one renders.** Each page is `public/pages/<id>.html` + `public/js/pages/<id>.js`, which calls `registerPage('<id>', { title, icon, section, render })`. The router builds the sidebar and command palette from that registry, loads the page/modal HTML at start-up, and gives every page a URL (`#/risk`). Only the page on screen renders: data changes and the 60-second price refresh redraw just that page, and leaving a page releases its charts — so adding pages doesn't slow the app down. Adding a page = two new files, nothing else to edit. The partial loader works on Vercel's clean URLs and on any plain static server (VS Code Live Server, `python -m http.server`) alike.
+**Landing page and app are separate.** `/` is `public/index.html`, a static page that loads no app code — fast, and the only thing search engines index (canonical, Open Graph and Twitter tags, JSON-LD for the app and its FAQ, `sitemap.xml`, `robots.txt`). The app is `public/app.html`, served for every `/app/*` address (a rewrite in `vercel.json`, and `public/serve.json` for `npm run dev`) and marked `noindex` both in the page and by an `X-Robots-Tag` header. `scripts/build.js` points the canonical/Open Graph URLs, sitemap and robots.txt at `SITE_URL` (or Vercel's production domain) on every deploy.
+
+**Pages are modules; only the visible one renders.** Each page is `public/pages/<id>.html` + `public/js/pages/<id>.js`, which calls `registerPage('<id>', { title, icon, section, path, render })` (`icon` is a name from the icon sprite at the top of `app.html`). The router builds the sidebar and command palette from that registry, loads the page/modal HTML at start-up, and gives every page a real URL (`/app/<path>`; `path` defaults to the id). On a plain static server that only knows `/app.html`, pages fall back to `#/<id>`. Only the page on screen renders: data changes and the 60-second price refresh redraw just that page, and leaving a page releases its charts — so adding pages doesn't slow the app down. Adding a page = two new files, nothing else to edit. All asset and page-file paths are relative, so the same files work on Vercel's clean URLs (where `/app/css/…` etc. are rewritten back to `/css/…`), with `npm run dev`, and from any plain static server or sub-folder (VS Code Live Server, `python -m http.server`).
+
+**Two themes from one set of tokens.** Every color lives in `css/tokens.css`: light by default, swapped by `<html data-theme="dark">`. `js/theme.js` runs in `<head>` before anything paints (no flash of the wrong theme) and remembers light / dark / system per browser. Charts read their colors from the same tokens and are redrawn when the theme changes.
 
 **Charts follow one validated system.** `js/core/charts.js` themes every chart the same way (hairline grid, ≤ 24px bars with a rounded data end, 2px lines, value-first tooltips, legends only for 2+ series) and offers builders (`lineChart`, `barChart`, `donutChart`, `scatterChart`, `histogram`…). The profit/loss and categorical colors were checked with a colorblind/contrast validator against the actual card background, and every chart card can switch to a table view of its data.
 
@@ -128,44 +137,54 @@ Note the two balances track different things by design: **cash balance** is a bu
 ```
 tradelog/
 ├── public/                  # Deployable static site (Vercel root)
-│   ├── index.html           # App shell only: sign-in, sidebar, top bar, banners
+│   ├── index.html           # Public landing page (/) — the page search engines index
+│   ├── app.html             # App shell (/app/*): icon sprite, sign-in, sidebar, summary strip, banners, phone tab bar
+│   ├── robots.txt, sitemap.xml  # Regenerated from SITE_URL by scripts/build.js
+│   ├── favicon.svg, apple-touch-icon.png, og-image.png, site.webmanifest
+│   ├── serve.json           # /app/* → app.html for `npm run dev` (vercel.json does it on Vercel)
 │   ├── pages/               # One HTML file per page (dashboard, trades, analytics, insights, risk, networth, …)
 │   ├── partials/modals/     # One HTML file per dialog (trade, close-trade, funds, import, …)
 │   ├── css/
-│   │   ├── tokens.css       # Design tokens: colors (incl. validated chart palette), type, spacing
+│   │   ├── tokens.css       # Design tokens: light + dark colors (incl. chart palette), type, spacing
 │   │   ├── base.css         # Reset, focus rings, utilities
-│   │   ├── layout.css       # Shell, sidebar (collapsible), top bar, grids, responsive
+│   │   ├── layout.css       # Shell: sidebar, summary strip, page bar, phone drawer + tab bar, grids, responsive
 │   │   ├── components.css   # Buttons, forms, tiles, tables, modals, toasts, menus, command palette
 │   │   ├── charts.css       # Chart cards, table view, heatmaps, legends
 │   │   ├── pages.css        # Page-specific styles
+│   │   ├── landing.css      # Landing page
 │   │   └── print.css        # Monthly report print layout
 │   └── js/
 │       ├── config.js        # Generated at build time — gitignored, never committed
 │       ├── config.example.js
+│       ├── theme.js         # Light / dark / system, applied in <head> on every page
+│       ├── landing.js       # Landing page: theme toggle, phone menu, auth-link hand-off to /app
 │       ├── core/            # State, auth, Supabase API, data loading, prices, stats, chart engine,
-│       │                    # router (page registry, lazy rendering, #/routes), UI components, start-up
-│       ├── features/        # Things you can do: trade form, funds, net worth, Bybit sync, import/export,
-│       │                    # report, backup, calculator, command palette, shortcuts, goals…
+│       │                    # router (page registry, lazy rendering, /app/<path> URLs), UI components, start-up
+│       ├── features/        # Things you can do: trade form, funds, net worth, exchange sync, import/export,
+│       │                    # report, backup, calculator, command palette, shortcuts, goals, appearance, form dialogs…
 │       └── pages/           # One file per page — registerPage('<id>', { title, icon, render })
 ├── api/                     # Vercel serverless functions (server-only, never shipped to the browser)
-│   ├── _bybit-shared.js     # Shared Bybit sync logic (underscore = not its own route, see file header)
-│   ├── bybit-sync.js        # Sync button + in-app auto-sync — user session auth, respects RLS
-│   └── bybit-cron.js        # Optional sync while the app is closed — service_role auth, see docs/BYBIT_INTEGRATION.md
+│   ├── _exchange-engine.js  # Shared sync engine for every exchange (underscore = not its own route)
+│   ├── _exchange-bybit.js   # Bybit adapter (USDT perpetuals)
+│   ├── _exchange-binance.js # Binance adapter (USDⓈ-M futures, rebuilt from fills)
+│   ├── _exchanges.js        # Registry of exchanges + "sync every linked one"
+│   ├── exchange-sync.js     # Sync button + in-app auto-sync — user session auth, respects RLS
+│   ├── bybit-cron.js        # Optional sync while the app is closed — service_role auth, see docs/BYBIT_INTEGRATION.md
+│   └── keep-alive.js        # Scheduled 6×/day in vercel.json: one tiny write so a free Supabase project isn't paused
 ├── scripts/
 │   └── build.js             # Generates config.js from env vars; runs automatically on Vercel
 ├── sql/
 │   ├── schema.sql           # Full Supabase schema for a fresh install (also shown in the app's Schema page)
 │   └── migrations/          # Run these in date order on an existing database
-├── tests/                   # `npm test` (Bybit sync engine), `npm run test:e2e` (whole app in headless Chrome), `npm run test:sql` (schema + migration on real Postgres)
+├── tests/                   # `npm test` (Bybit + Binance sync), `npm run test:e2e` (whole app in headless Chrome), `npm run test:sql` (schema + migration on real Postgres)
 ├── docs/
 │   ├── SETUP.md             # Step-by-step setup + troubleshooting guide
 │   ├── BYBIT_INTEGRATION.md # Bybit sync architecture, setup, and security tradeoffs
 │   └── examples/            # Optional GitHub Actions schedule for bybit-cron.js (inactive until copied to .github/)
-├── OUTSIDE_CODE_TODO.md     # Steps to do in Supabase / Vercel / by hand — kept up to date
-├── GITHUB_UPLOAD.md         # Which files go to GitHub, which never do, and how to upload
 ├── screenshots/             # README images
 ├── package.json
-├── vercel.json               # Build command, output dir, security headers (CSP, HSTS, etc.)
+├── package-lock.json        # Pins the one dev-only package (PGlite, for `npm run test:sql`)
+├── vercel.json               # Build command, output dir, keep-awake schedule, security headers (CSP, HSTS, etc.)
 ├── .gitignore
 └── README.md
 ```
@@ -178,9 +197,9 @@ For full step-by-step instructions (including Supabase project creation and trou
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run the full contents of `sql/schema.sql`. This creates every table (`trades`, `investments`, `profiles`, `user_settings`, `fund_transactions`, `realized_positions`, `portfolio_snapshots`), their indexes, RLS policies, and the display-name availability function.
-   - **Already have an older TradeLog database?** Download a backup from the app first (Settings → Your data), then run the files in `sql/migrations/` instead, in date order (`2026-10-25-…`, `2026-10-26-…`, `2026-10-27-…`). Each one is safe to run more than once, and nothing in your data is lost — your current balances are carried over as "Opening balance" entries in the funds history.
+   - **Already have an older TradeLog database?** Download a backup from the app first (Settings → Your data), then run the files in `sql/migrations/` instead, in date order (`2026-10-25-…`, `2026-10-26-…`, `2026-10-27-…`, `2026-12-25-…`). Each one is safe to run more than once, and nothing in your data is lost — your current balances are carried over as "Opening balance" entries in the funds history.
 3. Go to **Settings → API** and copy your **Project URL** (bare origin, e.g. `https://xxxxx.supabase.co` — no `/rest/v1` or other path suffix) and **anon public key**.
-4. For "Forgot password?" links: **Authentication → URL Configuration** → set the **Site URL** to your live site and add it (plus `http://localhost:3000`) to **Redirect URLs**.
+4. For "Forgot password?" links: **Authentication → URL Configuration** → set the **Site URL** to your live site and add `https://<your-site>/app` (plus `http://localhost:3000/app`) to **Redirect URLs**. (If you skip the `/app` entry, reset links land on the landing page, which passes them on to the app.)
 
 ### 2. (Optional) Set up CoinGecko
 
@@ -198,7 +217,7 @@ Fill in your keys in `public/js/config.js`, then:
 npm run dev
 ```
 
-Opens at `http://localhost:3000`. `config.js` is gitignored — it will never be committed. Any static server works too (e.g. VS Code Live Server); opening `index.html` straight from disk (`file://`) doesn't, and the app tells you so. To try Bybit sync locally, use `npx vercel dev`, which also runs the `api/` functions.
+Opens the landing page at `http://localhost:3000`; the app is at `http://localhost:3000/app`. `config.js` is gitignored — it will never be committed. Any static server works too, rooted at the project or at `public/` (e.g. VS Code Live Server → `public/index.html` for the landing page, `public/app.html` for the app, where pages use `#/<id>` URLs) — every asset path is relative; opening the files straight from disk (`file://`) doesn't, and the app tells you so. To try Bybit sync locally, use `npx vercel dev`, which also runs the `api/` functions.
 
 ### 4. Deploy to Vercel
 
@@ -227,13 +246,13 @@ All tables have Row Level Security enabled, scoped to `auth.uid() = user_id`. Pr
 
 ## Integrations
 
-**Bybit derivatives sync** — opt-in, not enabled on the live demo. Every Bybit derivatives position — opened, partly closed, or closed — flows into the Trade Log instead of being logged by hand.
+**Exchange sync: Bybit and Binance futures** — opt-in, not enabled on the live demo. Every derivatives position — opened, partly closed, or closed — flows into the Trade Log instead of being logged by hand. Each exchange is a small adapter on one shared engine; link one by adding its API key in Vercel, and choose per exchange in Settings → Exchanges whether it syncs.
 
 Both paths run as Vercel serverless functions so the API secret never reaches the browser:
-- **Sync button + auto-sync while the app is open** (`api/bybit-sync.js`) — authenticates as your own session and respects Row Level Security like every other request. It only syncs for the account set in `TRADELOG_SYNC_USER_ID`, since the server's Bybit key belongs to one person, and it reports the exact P&L it wrote so the trading balance moves once and only once.
+- **Sync button + auto-sync while the app is open** (`api/exchange-sync.js`) — authenticates as your own session and respects Row Level Security like every other request. It only syncs for the account set in `TRADELOG_SYNC_USER_ID`, since the server's exchange keys belong to one person, and it reports the exact P&L it wrote so the trading balance moves once and only once.
 - **Optional sync while the app is closed** (`api/bybit-cron.js`) — needs a Supabase `service_role` key, which bypasses RLS entirely; documented with that tradeoff stated plainly rather than glossed over, plus a free GitHub Actions workflow (`docs/examples/github-actions-bybit-sync.yml` — copy it to `.github/workflows/` to turn it on) for frequent polling without needing Vercel's paid per-minute cron tier.
 
-Both share one matching engine (`api/_bybit-shared.js`) that correctly updates an "Open" trade into a "Closed" one in place rather than creating a duplicate row, keeps partial closes on the same trade, takes fees from the exchange's own P&L, dates trades by your local day, and is idempotent — re-syncing changes nothing. Full guide, including known edge cases and the "why not real-time WebSocket push" tradeoff: **[docs/BYBIT_INTEGRATION.md](docs/BYBIT_INTEGRATION.md)**.
+Both share one matching engine (`api/_exchange-engine.js`) that correctly updates an "Open" trade into a "Closed" one in place rather than creating a duplicate row, keeps partial closes on the same trade, takes fees from the exchange's own P&L, dates trades by your local day, and is idempotent — re-syncing changes nothing. Full guide, including known edge cases and the "why not real-time WebSocket push" tradeoff: **[docs/BYBIT_INTEGRATION.md](docs/BYBIT_INTEGRATION.md)**. Binance setup and how its positions are rebuilt from fills: **[docs/BINANCE_SETUP.md](docs/BINANCE_SETUP.md)**.
 
 ## Security
 
@@ -247,7 +266,7 @@ Both share one matching engine (`api/_bybit-shared.js`) that correctly updates a
 
 ## Testing
 
-- `npm test` — the Bybit sync engine against an in-memory Bybit + Supabase: open → partial → full close, scale-ins, orphaned rows, re-syncs and timezone dates.
+- `npm test` — the Bybit sync engine against an in-memory Bybit + Supabase: open → partial → full close, scale-ins, orphaned rows, re-syncs and timezone dates. Also the keep-awake job and its schedule.
 - `npm run test:e2e` — the whole app in headless Chrome or Edge (nothing to install) against a fake Supabase: every page in demo mode, funds, trades and fees, partial closes, Undo, investing, net worth accounting, the P&L calendar and daily chart, balances worked out from the history (two devices, trades synced elsewhere, imports kept out of the balance), loading past 1,000 rows, default trading fees, CSV import, backups, password reset — plus a run against the pre-migration schema, where balances are still stored.
 - `npm run test:sql` — `sql/schema.sql` and the latest migration on a real Postgres ([PGlite](https://pglite.dev), runs in-process after `npm install`): the carried-over opening balances, re-runs, rebuilt generated columns and 12-decimal prices.
 

@@ -38,19 +38,19 @@ function openTradeDetail(id) {
     field('Closed', t.status === 'Open' ? '—' : (t.closed_at ? dt(t.closed_at) : esc(t.date))),
     field('Holding time', hold),
     field('Setup', esc(t.setup) || '—'),
-    field('Followed plan', t.followed_plan == null ? '—' : t.followed_plan ? '✓ Yes' : '✗ No'),
+    field('Followed plan', t.followed_plan == null ? '—' : t.followed_plan ? 'Yes' : 'No'),
     field('Emotion', esc(t.emotion) || '—'),
-    field('Source', t.source === 'bybit' ? 'Bybit sync' : t.source === 'import' ? 'CSV import' : 'Manual'),
+    field('Source', sourceLabel(t.source)),
     field('Asset type', esc(t.type)),
   ].join(''));
 
   const chips = arr => arr && arr.length ? arr.map(x => `<span class="tag-chip">${esc(x)}</span>`).join('') : '—';
   setHtml('td-tags', `<div class="detail-label">Tags</div><div style="margin-top:4px">${chips(t.tags)}</div>
-    <div class="detail-label" style="margin-top:10px">Mistakes</div><div style="margin-top:4px">${chips(t.mistakes)}</div>`);
+    <div class="detail-label spaced">Mistakes</div><div style="margin-top:4px">${chips(t.mistakes)}</div>`);
 
   setHtml('td-fills', t.closes.length ? `
     <div class="detail-label" style="margin-bottom:6px">Closes (${t.closes.length})</div>
-    <table><thead><tr><th>Date</th><th>Closed</th><th>Exit</th><th>P&L</th><th>Fee</th></tr></thead><tbody>
+    <table class="compact"><thead><tr><th>Date</th><th class="num">Closed</th><th class="num">Exit</th><th class="num">P&L</th><th class="num">Fee</th></tr></thead><tbody>
     ${t.closes.map(f => `<tr style="cursor:default">
       <td class="mono" style="color:var(--muted)">${esc(f.date || '')}</td>
       <td class="mono">$${(+f.size).toFixed(2)}</td>
@@ -59,13 +59,13 @@ function openTradeDetail(id) {
       <td class="mono" style="color:var(--muted)">${f.fee ? '$' + (+f.fee).toFixed(2) : '—'}</td>
     </tr>`).join('')}</tbody></table>` : '');
 
-  setHtml('td-notes', `<div class="detail-label">Notes</div><div style="margin-top:4px;white-space:pre-wrap;font-size:12px;line-height:1.6">${esc(t.notes) || '<span style="color:var(--muted)">No notes</span>'}</div>`);
+  setHtml('td-notes', `<div class="detail-label">Notes</div><div class="detail-notes">${esc(t.notes) || '<span style="color:var(--muted)">No notes</span>'}</div>`);
 
   const safeId = esc(t.id);
   setHtml('td-actions', `
     ${t.status === 'Open' ? `<button class="btn btn-ghost" data-action="td-close" data-id="${safeId}">${partial ? 'Close rest' : 'Close trade'}</button>` : ''}
     <button class="btn btn-ghost" data-action="td-edit" data-id="${safeId}">Edit</button>
-    <button class="btn btn-ghost" data-action="td-delete" data-id="${safeId}" style="color:var(--red)">Delete</button>
+    <button class="btn btn-ghost text-danger" data-action="td-delete" data-id="${safeId}">Delete</button>
     <button class="btn btn-primary" data-action="close-modal" data-modal="trade-detail-modal">Done</button>`);
   openModal('trade-detail-modal');
 }

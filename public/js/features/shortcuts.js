@@ -10,9 +10,10 @@ const SHORTCUT_KEYS = {
   d: () => openFundsModal('trading', 'deposit'),
   w: () => openFundsModal('trading', 'withdraw_bank'),
   c: () => openCalculator(),
-  s: () => syncBybit(),
+  s: () => syncExchanges(),
   h: () => toggleBalanceVisibility(),
-  '[': () => toggleSidebarCollapsed(),
+  l: () => toggleTheme(),
+  b: () => toggleSummaryBar(),
   '?': () => openModal('shortcuts-modal'),
   '/': () => { showPage('trades'); setTimeout(() => { const el = document.getElementById('tl-search'); if (el) el.focus(); }, 50); },
 };

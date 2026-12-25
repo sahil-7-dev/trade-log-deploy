@@ -16,9 +16,41 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
   // ── 1. Demo mode: every page renders (pages render lazily, on open) ──
   const go = id => showPage(id);
   await step('demo', async () => {
-    // Shell: sidebar built from the page registry, URL routing
+    // Shell: header menus built from the page registry, URL routing
     const navIds = [...document.querySelectorAll('#nav .nav-item')].map(n => n.dataset.page);
     check('nav built from page registry (13 pages)', navIds.length === 13 && navIds.includes('networth') && navIds.includes('risk') && navIds.includes('money') && navIds.includes('insights'), navIds);
+    check('nav: one menu per section, items are real links', document.querySelectorAll('#nav .nav-group').length === 4
+      && document.querySelector('#nav .nav-item[data-page="networth"]').getAttribute('href') === '/app/net-worth'
+      && document.querySelector('#nav .nav-item[data-page="dashboard"]').getAttribute('href') === '/app');
+    check('routing: every page has its own URL that leads back to it', Object.keys(PAGES).every(id => {
+      history.replaceState(null, '', pageUrl(id));
+      return pageFromUrl() === id;
+    }), Object.keys(PAGES).map(id => pageUrl(id)));
+    history.replaceState(null, '', '/app#/risk');
+    check('routing: old #/risk links still open the page', pageFromUrl() === 'risk');
+    history.replaceState(null, '', '/app');
+    check('status strip filled', /\d/.test($('tick-open').textContent) && $('tick-winrate').textContent.length > 0 && $('tick-today').textContent.length > 0);
+    check('page title + breadcrumb', document.title === 'Overview · TradeLog' && $('page-title').textContent === 'Overview' && $('crumb-section').textContent === 'Trading');
+
+    // Theme: dark swaps the tokens and the chart colors (the system setting decides the start)
+    setThemeMode('light');
+    const lightProfit = CHART.profit;
+    setThemeMode('dark');
+    check('theme: dark mode sets data-theme and re-colors charts', document.documentElement.dataset.theme === 'dark' && CHART.profit !== lightProfit
+      && getComputedStyle(document.body).backgroundColor !== 'rgb(246, 247, 249)' && !!chartInstances.equityChart, CHART.profit);
+    setThemeMode('light');
+    check('theme: back to light', document.documentElement.dataset.theme === 'light' && CHART.profit === lightProfit && localStorage.getItem('theme') === 'light');
+    // Summary bar: collapses, its controls move into the menu bar, choice remembered
+    ACTIONS['toggle-summary']();
+    check('summary bar: collapse hides the strip and keeps its controls in the menu bar', document.body.classList.contains('summary-collapsed')
+      && getComputedStyle(document.querySelector('.statusbar')).display === 'none'
+      && $('account-tools').parentElement.classList.contains('header-actions') && localStorage.getItem('summary_collapsed') === '1');
+    applySummaryCollapsed(summaryCollapsed()); // what a reload does
+    check('summary bar: stays collapsed after a reload', document.body.classList.contains('summary-collapsed'));
+    ACTIONS['toggle-summary']();
+    check('summary bar: opens again, controls back in the strip', !document.body.classList.contains('summary-collapsed')
+      && $('account-tools').parentElement.classList.contains('statusbar-inner') && localStorage.getItem('summary_collapsed') === '0');
+    check('heat-cell ink reads on every cell shade (contrast 4.5:1 or better)', [-1, -0.6, -0.3, -0.05, 0.05, 0.3, 0.6, 1].every(v => { const bg = divergingColor(v, 1); return contrastRatio(bg, heatInk(bg)) >= 4.5; }), [-1, -0.6, -0.3, -0.05, 0.05, 0.3, 0.6, 1].map(v => { const bg = divergingColor(v, 1); return contrastRatio(bg, heatInk(bg)).toFixed(2); }));
     check('only the open page rendered at start-up', Object.keys(chartInstances).every(id => ['equityChart', 'dailyPnlChart'].includes(id)), Object.keys(chartInstances));
 
     // Overview
@@ -31,7 +63,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     check('overview: net worth card', /Realized/.test($('dash-networth').textContent) && $('dash-networth').querySelector('.comp-bar') != null);
 
     go('trades');
-    check('routing: hash follows the page', location.hash === '#/trades');
+    check('routing: the URL follows the page', location.pathname === '/app/trades' && document.title.startsWith('Trade Log'), location.pathname);
     check('trade log: pager shown', $('tl-pager').textContent.length > 0);
     check('trade log: rows rendered', $('all-trades-body').querySelectorAll('tr').length >= 10);
     ACTIONS['tl-sort']({ dataset: { sort: 'pnl' } });
@@ -194,7 +226,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
   const realFetch = window.fetch;
   window.fetch = async (url, opts = {}) => {
     url = String(url);
-    if (url.includes('/api/bybit-sync')) return resp(404, {});
+    if (url.includes('/api/exchange-sync')) return window.__exchangeMock ? window.__exchangeMock(url, opts) : resp(404, {});
     if (url.includes('frankfurter')) return resp(200, { date: '2026-10-23', rates: { INR: 94.94 } });
     if (url.includes('coingecko')) return resp(200, {});
     if (url.includes('/auth/v1/user') && opts.method === 'PUT') return resp(200, { id: 'u-1', email: 'me@test.dev' });
@@ -378,7 +410,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     showPage('networth');
     check('net worth page: tiles, breakdown, gains table, bridge', $('nw-kpis').querySelectorAll('.stat-card').length === 6
       && $('nw-gains-table').querySelectorAll('tr').length === 3 && chartInstances.nwBridgeChart && chartInstances.nwBridgeChart.data.labels.length === 6);
-    check('sidebar shows total net worth', $('sidebar-equity').textContent.replace(/[^0-9.]/g, '') !== '' && /Net Worth/.test(document.querySelector('.total-equity-label').textContent));
+    check('status strip shows total net worth', $('sidebar-equity').textContent.replace(/[^0-9.]/g, '') !== '' && /net worth/i.test(document.querySelector('.total-equity-label').textContent));
     showPage('dashboard');
   });
 
@@ -412,10 +444,10 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     showPage('calendar');
     calYear = 2026; calMonth = 2; calSelectedDay = null;
     renderPage('calendar');
-    check('day 10: +$5 over 2 trades', /\+\$5 2t/.test(cellText(10)), cellText(10));
-    check('day 12: breakeven day shows $0.00, 1 trade', /\+\$0\.00 1t/.test(cellText(12)), cellText(12));
-    check('open trade not on its open day (5th)', !/t$/.test(cellText(5)), cellText(5));
-    check('partial close not on the calendar until fully closed', !/t$/.test(cellText(14)), cellText(14));
+    check('day 10: +$5 over 2 trades', /\+\$5 2 trades/.test(cellText(10)), cellText(10));
+    check('day 12: breakeven day shows $0.00, 1 trade', /\+\$0\.00 1 trade/.test(cellText(12)), cellText(12));
+    check('open trade not on its open day (5th)', !/trade/.test(cellText(5)), cellText(5));
+    check('partial close not on the calendar until fully closed', !/trade/.test(cellText(14)), cellText(14));
 
     calSelectDay(10);
     check('day panel lists exactly the cell\'s trades, in close order', panelOpen() && panelRows().length === 2
@@ -429,7 +461,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     $('ct-exit').value = '120'; $('ct-date').value = '2026-03-15T09:00';
     await closeTradeSubmit();
     const dd = TRADES.find(t => t.id === d.id);
-    check('full close files the whole trade on the close day (15th, +$20)', dd.date === '2026-03-15' && dd.pnl === 20 && /\+\$20 1t/.test(cellText(15)), [dd.date, dd.pnl, cellText(15)]);
+    check('full close files the whole trade on the close day (15th, +$20)', dd.date === '2026-03-15' && dd.pnl === 20 && /\+\$20 1 trade/.test(cellText(15)), [dd.date, dd.pnl, cellText(15)]);
     check('open panel refreshes after a data change (day 14 now empty → hidden)', !panelOpen());
 
     calSelectDay(10);
@@ -437,7 +469,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     check('changing month clears the selected day', calSelectedDay === null && !panelOpen() && !document.querySelector('#cal-grid .active-day'));
     calPrevMonth();
     const stats = $('cal-stats-row').textContent.replace(/\s+/g, ' ');
-    check('month stats: +$25, 2 profit days, 0 loss days, 4 trades', /\+\$25\.00/.test(stats) && /Profit Days ?2/.test(stats) && /Loss Days ?0/.test(stats) && /Total Trades ?4/.test(stats), stats);
+    check('month stats: +$25, 2 profit days, 0 loss days, 4 trades', /\+\$25\.00/.test(stats) && /Profit days ?2/.test(stats) && /Loss days ?0/.test(stats) && /Trades closed ?4/.test(stats), stats);
 
     // editing just the Date moves the trade (its close time follows)
     calSelectDay(10);
@@ -446,7 +478,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     await saveTrade();
     const a2 = TRADES.find(t => t.id === a.id);
     check('edit date → trade moves to the 11th, close time keeps 00:30', a2.date === '2026-03-11' && toDatetimeLocal(a2.closed_at) === '2026-03-11T00:30', [a2.date, a2.closed_at]);
-    check('calendar follows the edit (10th −$5, 11th +$10)', /-\$5 1t/.test(cellText(10)) && /\+\$10 1t/.test(cellText(11)), [cellText(10), cellText(11)]);
+    check('calendar follows the edit (10th −$5, 11th +$10)', /-\$5 1 trade/.test(cellText(10)) && /\+\$10 1 trade/.test(cellText(11)), [cellText(10), cellText(11)]);
     check('open day panel follows the edit (1 trade left on the 10th)', panelOpen() && panelRows().length === 1, $('cal-day-body').textContent);
 
     await deleteTrade(b.id);
@@ -662,9 +694,54 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
 
   await step('auto-sync', async () => {
     Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true });
-    lastAutoSyncAttempt = 0; autoSyncUnavailable = false; startBybitAutoSync();
+    lastAutoSyncAttempt = 0; autoSyncUnavailable = false; startAutoSync();
     await autoSyncTick();
     check('auto-sync stops when the sync endpoint is missing', autoSyncUnavailable === true && autoSyncTimer === null);
+  });
+
+  await step('exchanges', async () => {
+    // A server with only Binance linked, which writes one Binance trade per sync
+    const sent = [];
+    window.__exchangeMock = async (url, opts) => {
+      if ((opts.method || 'GET') === 'GET') return resp(200, { exchanges: [{ id: 'bybit', name: 'Bybit', linked: false }, { id: 'binance', name: 'Binance', linked: true }] });
+      sent.push(JSON.parse(opts.body));
+      if (!DB.trades.some(t => t.id === 'bn-1')) DB.trades.push({ id: 'bn-1', user_id: 'u-1', created_at: new Date().toISOString(), date: localToday(), symbol: 'ETHUSDT', type: 'Crypto', dir: 'Short',
+        entry: 3000, exit: 2900, size: 3000, fees: 2, source: 'binance', external_id: 'binance-closed:ETHUSDT-1-1', closes: [], pnl: 100, net_pnl: 98, status: 'Win' });
+      return resp(200, { exchanges: [{ id: 'binance', name: 'Binance', ok: true, imported: 1, updated: 0 }], imported: 1, updated: 0 });
+    };
+    showPage('settings'); settingsDirty = false; fillSettingsForm();
+    await fetchLinkedExchanges();
+    check('settings: both exchanges listed', $('set-exchanges').querySelectorAll('.exchange-row').length === 2);
+    check('settings: linked / not linked shown', /^Linked$/.test($('set-ex-binance-badge').textContent) && /Not linked/.test($('set-ex-bybit-badge').textContent)
+      && /BYBIT_API_KEY/.test($('set-ex-bybit-hint').textContent), [$('set-ex-binance-badge').textContent, $('set-ex-bybit-badge').textContent]);
+    check('settings: sync on by default', $('set-ex-binance-sync').checked);
+
+    $('set-ex-bybit-sync').checked = false; CHANGE_HANDLERS['set-ex-bybit-sync']($('set-ex-bybit-sync'));
+    $('set-autosync').checked = false; // no background sync during this step
+    await saveSettings();
+    const p = DB.user_settings[0].preferences.exchanges;
+    check('exchange choices saved', p && p.bybit.sync === false && p.binance.sync === true, p);
+
+    await syncExchanges();
+    check('sync asks only for the switched-on exchanges', sent.length === 1 && JSON.stringify(sent[0].exchanges) === '["binance"]', sent);
+    const bt = TRADES.find(t => t.id === 'bn-1');
+    check('synced Binance trade loaded, labelled "Binance sync"', bt && sourceLabel(bt.source) === 'Binance sync');
+    check('per-exchange result shown in Settings', /1 imported/.test($('set-ex-binance-last').textContent), $('set-ex-binance-last').textContent);
+    showPage('trades');
+    TL_FILTERS.source = 'binance'; renderPage('trades');
+    check('trade log filters by Binance', $('all-trades-body').textContent.includes('ETHUSDT') && $('all-trades-body').querySelectorAll('tr').length === 1);
+    TL_FILTERS.source = ''; renderPage('trades');
+
+    await syncExchanges({ lookbackDays: 90 });
+    check('"Import last 90 days" asks for 90 days', sent[1] && sent[1].lookbackDays === 90, sent[1]);
+
+    PREFS.exchanges = { bybit: { sync: false }, binance: { sync: false } };
+    const before = sent.length;
+    await syncExchanges();
+    check('nothing switched on → no request', sent.length === before);
+    PREFS.exchanges = undefined;
+    window.__exchangeMock = null;
+    showPage('dashboard');
   });
 
   await step('csv import', async () => {
@@ -715,7 +792,7 @@ window.addEventListener('app-ready', () => setTimeout(async () => {
     check('mismatched passwords rejected', /match/.test($('auth-reset-msg').textContent));
     $('auth-new-pass2').value = 'secret123';
     await submitNewPassword();
-    check('new password saved → signed in', userToken === 'rec-tok' && $('app-shell').style.display === 'flex');
+    check('new password saved → signed in', userToken === 'rec-tok' && $('app-shell').style.display !== 'none');
   });
 
   out.errors = window.__errors;

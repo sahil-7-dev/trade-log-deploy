@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "app/pages/:f", "destination": "/pages/:f.html" },
+    { "source": "app/partials/modals/:f", "destination": "/partials/modals/:f.html" },
+    { "source": "app/:d/:f", "destination": "/:d/:f" },
+    { "source": "app/:d/:s/:f", "destination": "/:d/:s/:f" },
+    { "source": "app", "destination": "/app.html" },
+    { "source": "app/**", "destination": "/app.html" }
+  ]
+}

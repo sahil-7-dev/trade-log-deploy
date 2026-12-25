@@ -1,0 +1,149 @@
+/* Landing page (/) — uses the app's tokens, base and buttons */
+.landing { background: var(--surface); }
+.btn-lg { height: 46px; padding: 0 20px; font-size: 16.5px; }
+
+/* ─── Header ──────────────────────────────────────────────────────────── */
+.lp-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--header-bg); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.lp-header-inner { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--logo); color: var(--on-logo); display: grid; place-items: center; }
+.logo-text { font-size: 18.5px; font-weight: 700; letter-spacing: -0.4px; }
+.logo-text span { color: var(--logo-ink); }
+.lp-nav { display: flex; gap: 4px; }
+.lp-nav a { color: var(--text-2); font-size: 16px; font-weight: 500; padding: 8px 12px; border-radius: 8px; }
+.lp-nav a:hover { background: var(--hover); color: var(--text); text-decoration: none; }
+.lp-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+:root .theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display: none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display: block; }
+.lp-menu-btn { display: none; }
+
+/* ─── Hero ────────────────────────────────────────────────────────────── */
+.lp-hero { background: var(--bg); border-bottom: 1px solid var(--border); }
+.lp-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 72px; }
+.lp-eyebrow { font-size: 16.5px; font-weight: 600; color: var(--logo-ink); margin-bottom: 14px; }
+.lp-hero h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.03; letter-spacing: -0.042em; font-weight: 700; text-wrap: balance; }
+.lp-lead { font-size: 20px; color: var(--text-2); margin-top: 18px; max-width: 560px; line-height: 1.6; }
+.lp-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+.lp-note { font-size: 14.5px; color: var(--muted); margin-top: 12px; }
+
+.lp-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-2); overflow: hidden; }
+.lp-preview-bar { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.lp-preview-bar em { font-style: normal; font-size: 14.5px; color: var(--muted); }
+.lp-preview-body { padding-bottom: 8px; display: flex; flex-direction: column; gap: 18px; }
+.lp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+.lp-kpis > div { background: var(--surface); padding: 14px 12px 14px 20px; }
+.lp-kpis dt { font-size: 14px; color: var(--muted); }
+.lp-kpis dd { font-size: 20px; font-weight: 700; margin-top: 2px; letter-spacing: -0.5px; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+.lp-chart { color: var(--chart-profit); height: 140px; margin: 0 20px; }
+.lp-chart svg { width: 100%; height: 100%; display: block; }
+.lp-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.lp-table th { font-size: 14px; padding: 6px 20px; }
+.lp-table td { padding: 11px 20px; border-bottom: 1px solid var(--border); font-weight: 500; font-size: 15px; }
+.lp-table :is(th, td):nth-child(n+3) { text-align: right; }
+.lp-table tr:last-child td { border-bottom: none; }
+
+/* ─── Strip ───────────────────────────────────────────────────────────── */
+.lp-strip { border-bottom: 1px solid var(--border); }
+.lp-strip-inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+.lp-strip-inner > div { padding: 22px 20px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid var(--border); }
+.lp-strip-inner > div:first-child { border-left: none; padding-left: 0; }
+.lp-strip strong { font-size: 17.5px; }
+.lp-strip span { font-size: 15px; color: var(--muted); }
+
+/* ─── Sections ────────────────────────────────────────────────────────── */
+.lp-section { padding: 84px 0; scroll-margin-top: 64px; }
+.lp-alt { background: var(--bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.lp-section-head { max-width: 640px; margin-bottom: 40px; }
+.lp-section-head h2 { font-size: clamp(27px, 3.4vw, 38px); letter-spacing: -0.034em; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+.lp-section-head p { text-wrap: balance; font-size: 18.5px; color: var(--muted); margin-top: 10px; }
+
+.lp-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 48px; }
+.lp-feature { border-top: 1px solid var(--border-strong); padding-top: 20px; }
+.lp-icon { display: block; color: var(--logo-ink); margin-bottom: 14px; }
+.lp-icon .ico { width: 24px; height: 24px; stroke-width: 1.2; display: block; }
+.lp-feature h3 { font-size: 20px; font-weight: 650; letter-spacing: -0.3px; margin-bottom: 6px; }
+.lp-feature p { font-size: 16px; color: var(--text-2); line-height: 1.6; }
+
+.lp-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 40px; }
+.lp-area h3 { font-size: 20px; font-weight: 650; letter-spacing: -0.3px; padding-bottom: 12px; border-bottom: 1px solid var(--border-strong); }
+.lp-area ul { list-style: none; display: flex; flex-direction: column; }
+.lp-area li { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; }
+.lp-area li:last-child { border-bottom: none; }
+.lp-area a { font-weight: 600; font-size: 16.5px; color: var(--text); }
+.lp-area a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lp-area span { font-size: 14.5px; color: var(--muted); }
+
+.lp-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
+.lp-steps li { border-top: 1px solid var(--border-strong); padding-top: 16px; }
+.lp-step-n { display: block; font-size: 37px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; color: var(--logo-ink); margin-bottom: 10px; }
+.lp-steps h3 { font-size: 20px; font-weight: 650; letter-spacing: -0.3px; margin-bottom: 6px; }
+.lp-steps p { font-size: 16px; color: var(--text-2); line-height: 1.6; }
+
+.lp-faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+.lp-faq { border-top: 1px solid var(--border-strong); }
+.lp-faq details { border-bottom: 1px solid var(--border); }
+.lp-faq summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 600; font-size: 17.5px; display: flex; justify-content: space-between; gap: 12px; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary::after { content: '+'; color: var(--muted); font-size: 22px; line-height: 1; }
+.lp-faq details[open] summary::after { content: '−'; }
+.lp-faq details p { padding: 0 32px 20px 0; color: var(--text-2); font-size: 16.5px; line-height: 1.6; max-width: 68ch; }
+
+.lp-cta-band { padding: 64px 0; }
+.lp-cta-band-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; background: var(--brand); color: var(--on-brand); border-radius: 14px; padding: 44px 48px; }
+.lp-cta-band h2 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -0.034em; font-weight: 700; }
+.lp-cta-band p { opacity: 0.85; margin-top: 4px; font-size: 17.5px; }
+.lp-cta-band .lp-cta { margin-top: 0; }
+.lp-cta-band .btn-primary { background: var(--on-brand); color: var(--brand); }
+.lp-cta-band .btn-primary:hover { opacity: 0.92; }
+.lp-cta-band .btn-ghost { background: transparent; color: var(--on-brand); border-color: currentColor; }
+.lp-cta-band .btn-ghost:hover { background: var(--on-brand-line); }
+
+/* ─── Footer ──────────────────────────────────────────────────────────── */
+.lp-footer { border-top: 1px solid var(--border); padding: 32px 0 40px; }
+.lp-footer-inner { display: flex; align-items: center; gap: 20px 32px; flex-wrap: wrap; }
+.lp-footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.lp-footer nav a { color: var(--text-2); font-size: 15.5px; }
+.lp-footer p { flex-basis: 100%; font-size: 14.5px; color: var(--muted); }
+
+/* ─── Responsive ──────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .lp-hero-inner { grid-template-columns: 1fr; gap: 40px; padding-top: 48px; padding-bottom: 56px; }
+  .lp-features, .lp-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-faq-wrap { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 860px) {
+  .lp-menu-btn { display: inline-grid; }
+  .lp-nav {
+    display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-2); padding: 8px var(--gutter) 14px;
+  }
+  .lp-nav.open { display: flex; }
+  .lp-nav a { padding: 12px 4px; border-bottom: 1px solid var(--border); border-radius: 0; }
+  .lp-nav a:last-child { border-bottom: none; }
+  .lp-strip-inner { grid-template-columns: repeat(2, 1fr); }
+  .lp-strip-inner > div { padding: 18px 14px; border-left: none; border-top: 1px solid var(--border); }
+  .lp-strip-inner > div:nth-child(-n+2) { border-top: none; }
+  .lp-strip-inner > div:nth-child(odd) { padding-left: 0; }
+  .lp-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .lp-header-inner { gap: 10px; height: 58px; }
+  .lp-nav { top: 58px; }
+  .lp-hide-sm { display: none; }
+  .lp-lead { font-size: 17.5px; }
+  .lp-cta .btn-lg { flex: 1 1 auto; }
+  .lp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-features, .lp-areas { grid-template-columns: 1fr; }
+  .lp-section { padding: 56px 0; }
+  .lp-section-head { margin-bottom: 28px; }
+  .lp-features, .lp-steps, .lp-areas { gap: 32px; }
+  .lp-kpis > div { padding-left: 16px; } .lp-chart { margin: 0 16px; } .lp-table :is(th, td) { padding-left: 6px; padding-right: 6px; font-size: 14px; } .lp-table :is(th, td):first-child { padding-left: 16px; } .lp-table :is(th, td):last-child { padding-right: 16px; }
+  .lp-cta-band-inner { padding: 28px 22px; }
+}

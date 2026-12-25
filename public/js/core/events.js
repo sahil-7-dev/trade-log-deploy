@@ -20,11 +20,13 @@ document.addEventListener('click', (e) => {
     case 'sign-up': sbSignUp(); break;
     case 'sign-out': isDemoMode ? goToAuthFromDemo() : sbSignOut(); break;
     case 'set-currency': setCurrency(t.dataset.currency, t); break;
-    case 'show-page': e.preventDefault(); showPage(t.dataset.page, t); break;
+    case 'show-page':
+      // Ctrl/⌘/Shift/middle-click on a link opens the page's URL in a new tab
+      if (t.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) break;
+      e.preventDefault(); showPage(t.dataset.page, t); break;
     case 'toggle-balance': toggleBalanceVisibility(); break;
     case 'open-profile-modal': openProfileModal_internal(); break;
     case 'export-csv': exportCSV(); break;
-    case 'sync-bybit': syncBybit(); break;
     case 'open-add-investment': openAddInvestment(); break;
     case 'open-add-trade': openAddTrade(); break;
     case 'filter-recent': filterRecent(t.dataset.filter, t); break;

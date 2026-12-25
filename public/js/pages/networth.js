@@ -6,7 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('networth', {
-  title: 'Net Worth', subtitle: 'Trading + investing, realized and unrealized', icon: '◎', section: 'Money', order: 19,
+  title: 'Net Worth', subtitle: 'Trading + investing, realized and unrealized', icon: 'networth', section: 'Money', order: 19, path: 'net-worth',
   render: renderNetWorthPage,
 });
 
@@ -25,9 +25,9 @@ function renderNetWorthPage(ctx) {
       <div class="hero-label">Total net worth</div>
       <div class="hero-value">${money(nw.total)}</div>
       <div class="hero-meta">
-        <span class="delta ${today.total > 0 ? 'up' : today.total < 0 ? 'down' : 'flat'}" data-tip="Realized today ${fmt(today.realizedToday)} + crypto holdings' 24h price move ${fmt(today.priceMove)}. Open trades' intraday move isn't included.">${today.total >= 0 ? '▲' : '▼'} ${fmt(today.total)} today</span>
-        <span>Trading <strong class="num" style="color:var(--text)">${money(nw.tradingAccount)}</strong></span>
-        <span>Investing <strong class="num" style="color:var(--text)">${money(nw.investingAccount)}</strong></span>
+        <span class="delta ${today.total > 0 ? 'up' : today.total < 0 ? 'down' : 'flat'}" data-tip="Realized today ${fmt(today.realizedToday)} + crypto holdings' 24h price move ${fmt(today.priceMove)}. Open trades' intraday move isn't included.">${fmt(today.total)} today</span>
+        <span>Trading <strong class="num">${money(nw.tradingAccount)}</strong></span>
+        <span>Investing <strong class="num">${money(nw.investingAccount)}</strong></span>
       </div>
     </div>
     <div class="hero-chart" id="nw-hero-spark"></div>`);
@@ -56,11 +56,11 @@ function renderNetWorthPage(ctx) {
   ];
   setText('nw-where-meta', fmtMoney(nw.total));
   setHtml('nw-where', nw.total > 0 ? compositionBar(parts, { format: v => fmtMoney(v) })
-    : emptyState('◎', 'Nothing here yet', 'Deposit money or log a trade to start tracking your net worth.'));
+    : emptyState('networth', 'Nothing here yet', 'Deposit money or log a trade to start tracking your net worth.'));
 
   // ── Line-by-line: how the total is made
   const line = (label, v, opts = {}) => `<tr>
-    <td style="${opts.indent ? 'padding-left:26px;color:var(--muted)' : 'font-weight:600'}">${label}${opts.tip ? ` <span class="muted" data-tip="${esc(opts.tip)}" tabindex="0">ⓘ</span>` : ''}</td>
+    <td style="${opts.indent ? 'padding-left:26px;color:var(--muted)' : 'font-weight:600'}">${label}${opts.tip ? ' ' + infoTip(opts.tip) : ''}</td>
     <td class="num ${opts.signed ? cls(v) : ''}" style="text-align:right${opts.bold ? ';font-weight:700' : ''}">${opts.signed ? signed(v) : money(v)}</td></tr>`;
   setHtml('nw-breakdown', [
     line('Trading account', nw.tradingAccount, { bold: true }),
@@ -71,7 +71,7 @@ function renderNetWorthPage(ctx) {
     line('Investing account', nw.investingAccount, { bold: true }),
     line('Cash', nw.investingCash, { indent: true }),
     line('Holdings at market value', nw.holdingsValue, { indent: true }),
-    `<tr style="border-top:2px solid var(--border-strong)"><td style="font-weight:700">Net worth</td><td class="num" style="text-align:right;font-weight:700;font-size:14px">${money(nw.total)}</td></tr>`,
+    `<tr style="border-top:2px solid var(--border-strong)"><td style="font-weight:700">Net worth</td><td class="num" style="text-align:right;font-weight:700;font-size:15.5px">${money(nw.total)}</td></tr>`,
   ].join(''));
 
   // ── Gains table

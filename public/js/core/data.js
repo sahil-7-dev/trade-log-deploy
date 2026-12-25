@@ -40,7 +40,7 @@ async function loadAllData({ keepOffsets = false } = {}) {
     // run (ledger_balances). An older database still stores them: the stored
     // values are kept, anchored to the history (core/balances.js).
     // keepOffsets: a reload after this device changed things the stored
-    // values don't know about yet (a Bybit sync on an older database).
+    // values don't know about yet (an exchange sync on an older database).
     const prevOffsets = { ...balanceOffsets };
     if (Array.isArray(settings) && settings.length > 0) {
       LEDGER_READY = FEE_SPLIT_READY && settings[0].ledger_balances === true;
@@ -98,7 +98,7 @@ async function loadAllData({ keepOffsets = false } = {}) {
     log.info('[loadAllData] Success — trades:', TRADES.length, 'holdings:', HOLDINGS.length);
     renderAll();
     startPriceRefresh();
-    if (typeof startBybitAutoSync === 'function') startBybitAutoSync();
+    if (typeof startAutoSync === 'function') { fetchLinkedExchanges(); startAutoSync(); }
   } catch (e) {
     log.error('[loadAllData] Failed:', e.message);
     if (e.code === 'SESSION_EXPIRED') {

@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('yearly', {
-  title: 'Yearly Recap', subtitle: 'Any year in isolation', icon: '◫', section: 'Tools', order: 31,
+  title: 'Yearly Recap', subtitle: 'Any year in isolation', icon: 'yearly', section: 'Tools', order: 31, path: 'yearly-recap',
   render: () => renderYearlyRecap(),
 });
 

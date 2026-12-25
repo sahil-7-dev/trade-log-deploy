@@ -34,19 +34,24 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const testFile = process.argv[2] || 'smoke.js';
 const smoke = fs.readFileSync(path.join(__dirname, 'e2e', testFile), 'utf8');
 
-// Serves public/, with three test-only twists: config.js comes from the
-// example file, /js/smoke.js is the test, and index.html loads it first.
+// Serves public/ the way Vercel does (cleanUrls, every /app/* URL → app.html),
+// with three test-only twists: config.js comes from the example file,
+// /js/smoke.js is the test, and app.html loads it first.
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   const send = (body, type) => { res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
   if (url === '/js/smoke.js') return send(smoke, TYPES['.js']);
   if (url === '/js/config.js') return send(fs.readFileSync(path.join(publicDir, 'js', 'config.example.js')), TYPES['.js']);
-  let file = path.join(publicDir, url === '/' ? 'index.html' : url);
+  // /app/css/x → /css/x (relative asset paths from /app/<page>); any other /app URL → app.html
+  const asset = url.startsWith('/app/') && url.slice(4);
+  const isAsset = asset && (fs.existsSync(path.join(publicDir, asset)) || fs.existsSync(path.join(publicDir, asset + '.html')));
+  const isApp = !isAsset && (url === '/app' || url.startsWith('/app/'));
+  let file = path.join(publicDir, url === '/' ? 'index.html' : isApp ? 'app.html' : isAsset ? asset : url);
   if (!file.startsWith(publicDir)) { res.writeHead(403); return res.end(); }
   if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file += '.html'; // like Vercel's cleanUrls
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('not found'); }
   let body = fs.readFileSync(file);
-  if (file.endsWith('index.html')) {
+  if (file.endsWith('app.html')) {
     body = body.toString().replace('<script src="js/core/ui.js"></script>', '<script src="js/smoke.js"></script>\n<script src="js/core/ui.js"></script>');
   }
   send(body, TYPES[path.extname(file)] || 'application/octet-stream');
@@ -60,11 +65,12 @@ server.listen(0, '127.0.0.1', () => {
   const child = spawn(browser, [
     '--headless=new', '--disable-gpu', `--user-data-dir=${profile}`,
     '--enable-logging=stderr', '--v=0', '--no-first-run',
-    '--virtual-time-budget=20000', '--dump-dom', `http://127.0.0.1:${port}/index.html`,
+    '--virtual-time-budget=20000', '--dump-dom', `http://127.0.0.1:${port}/app`,
   ]);
   child.stderr.on('data', d => {
     stderr += d;
-    if (!finished && /SMOKE RESULT [A-Za-z0-9+/=]+/.test(stderr)) finish();
+    // wait for the character after the base64: the log line can arrive in pieces
+    if (!finished && /SMOKE RESULT [A-Za-z0-9+/=]+[^A-Za-z0-9+/=]/.test(stderr)) finish();
   });
   child.stdout.on('data', () => {}); // drain the dumped DOM
   const timer = setTimeout(() => finish(), 90000);

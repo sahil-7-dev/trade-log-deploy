@@ -7,8 +7,8 @@
 // a Short sells on entry and buys on exit. The entry fee is charged on the
 // position size, the exit fee on what it was worth at the exit price.
 // Each trade stores the fee amounts it was saved with, so changing the rates
-// only affects trades logged from then on. Bybit-synced trades always keep
-// the fees Bybit actually charged.
+// only affects trades logged from then on. Exchange-synced trades always
+// keep the fees the exchange actually charged.
 // ═══════════════════════════════════════════════════════════════════════════
 
 // Rates as fractions (0.1% → 0.001)
@@ -29,7 +29,7 @@ function exitFeeFor(dir, entry, exit, size) {
 }
 
 // A trade's fees split by side. Trades saved before the split (or synced
-// from Bybit, which reports one combined fee) have only a total: "unsplit".
+// from an exchange sync, which reports one combined fee) have only a total: "unsplit".
 function tradeFeeSplit(t) {
   if (t.buyFee == null && t.sellFee == null) return { buy: 0, sell: 0, unsplit: t.fees || 0 };
   const buy = t.buyFee || 0, sell = t.sellFee || 0;
@@ -62,7 +62,7 @@ function feeSplitText(f) {
 // ─── Auto-fill in the Log / Edit trade form ──────────────────────────────────
 // A fee field fills itself from the rates until you type in it (data-auto=1).
 // The form shows Buy fee + Sell fee, or — for a trade whose fees were never
-// split (older trades, Bybit trades) or before the database update — one
+// split (older trades, exchange-synced trades) or before the database update — one
 // total Fees field.
 function setTradeFeeMode(split) {
   document.getElementById('trade-modal').dataset.feeMode = split ? 'split' : 'total';
@@ -107,9 +107,9 @@ function refreshCloseFeeDefault(t) {
   if (!el || !t) return;
   const side = exitSide(t.dir);
   const rate = feeRates()[side];
-  setText('ct-fee-hint', t.source === 'bybit' ? 'Bybit trades get their fees from Bybit'
+  setText('ct-fee-hint', isExchangeSource(t.source) ? `${exchangeName(t.source)} trades get their fees from ${exchangeName(t.source)}`
     : rate ? `Auto: ${side} fee ${(rate * 100).toFixed(3).replace(/\.?0+$/, '')}% from Settings` : '');
-  if (el.dataset.auto !== '1' || t.source === 'bybit') return;
+  if (el.dataset.auto !== '1' || isExchangeSource(t.source)) return;
   const exit = parseFloat(document.getElementById('ct-exit').value);
   const amount = document.getElementById('ct-mode').value === 'partial'
     ? parseFloat(document.getElementById('ct-amount').value) : t.size;

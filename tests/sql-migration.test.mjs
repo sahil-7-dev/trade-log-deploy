@@ -2,6 +2,7 @@
 // Postgres (PGlite, in-process, nothing to install beyond npm install) and
 // checks the opening balances make the worked-out balances equal the stored
 // ones, that the update is safe to re-run, and that tiny prices are kept.
+// Also runs the 2026-12-25 keep-awake migration.
 // Run: npm run test:sql
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
@@ -66,5 +67,20 @@ ok('tiny prices kept exactly', (await q(`select buy_price::text p from investmen
 
 await db.exec(mig); // safe to re-run
 ok('re-running adds nothing', (await q(`select count(*)::int n from fund_transactions where kind='adjustment'`))[0].n === 2);
+
+// Keep-awake: an existing database has neither the table nor the function yet
+await db.exec('drop function keep_alive_ping(); drop table keep_alive;');
+const awake = fs.readFileSync(root + 'migrations/2026-12-25-keep-awake.sql', 'utf8');
+await db.exec(awake);
+await db.exec(awake); // safe to re-run
+const before = (await q('select pings::int from keep_alive'))[0].pings;
+await db.exec('set role anon');
+const pinged = await q('select keep_alive_ping() as at');
+const denied = await db.query('select * from keep_alive').then(() => false, () => true);
+await db.exec('reset role');
+const kept = await q('select pings::int from keep_alive');
+ok('keep-awake: the public key can ping, and each ping is a real write', !!pinged[0].at && kept[0].pings === before + 1, { pinged, before, kept });
+ok('keep-awake: still one row after several pings', kept.length === 1, kept);
+ok('keep-awake: the table itself is closed to the public key', denied);
 
 console.log(process.exitCode ? '\nDATABASE TESTS FAILED' : '\nALL DATABASE TESTS PASSED');

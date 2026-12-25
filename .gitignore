@@ -1,0 +1,6 @@
+node_modules/
+.vercel/
+.env*
+.cache/
+# Generated from env vars by scripts/build.js, holds live keys
+public/js/config.js

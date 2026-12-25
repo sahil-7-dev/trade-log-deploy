@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('trades', {
-  title: 'Trade Log', subtitle: 'Every trade, searchable and sortable', icon: '⇄', section: 'Trading', order: 2,
+  title: 'Trade Log', subtitle: 'Every trade, searchable and sortable', icon: 'trades', section: 'Trading', order: 2,
   render: renderTradeLogPage,
 });
 
@@ -68,6 +68,8 @@ function tradeRow(t, showNotes = false, showActions = false) {
   const safeStatus = esc(t.status);
   const safeNotes  = esc(t.notes) || '—';
   const safeId     = esc(t.id);
+  // coin badge: "BTCUSDT" / "BTC/USDT" / "1000PEPEUSDT" → BTC / PEPE
+  const ticker = cleanSymbol(t.symbol).replace(/(USDT|USDC|PERP)$/, '').replace(/^\d+/, '') || '?';
   const tagsHtml   = Array.isArray(t.tags) && t.tags.length
     ? t.tags.map(tag => `<span class="tag-chip">${esc(tag)}</span>`).join('')
     : '—';
@@ -78,7 +80,7 @@ function tradeRow(t, showNotes = false, showActions = false) {
   const fillsTitle = t.closes.length
     ? esc(t.closes.map(f => `${f.date || ''}: closed $${(+f.size).toFixed(2)} @ ${fmtPx(f.exit)} (${f.pnl >= 0 ? '+' : '-'}$${Math.abs(f.pnl).toFixed(2)})`).join('\n'))
     : '';
-  const subLine = txt => `<div style="font-size:9px;color:var(--muted);margin-top:2px">${txt}</div>`;
+  const subLine = txt => `<div class="cell-sub">${txt}</div>`;
   let exitCell, pnlCell;
   if (t.exit != null) {
     exitCell = fmtPx(t.exit) + (t.closes.length > 1 ? subLine(`avg of ${t.closes.length} closes`) : '');
@@ -90,27 +92,27 @@ function tradeRow(t, showNotes = false, showActions = false) {
     const u = unrealizedPnl(t);
     const parts = [];
     if (u != null) parts.push(`<span class="${u >= 0 ? 'green' : 'red'}" title="Unrealized at ${esc(String(livePriceForTrade(t)))}">${fmt(u)}</span>`);
-    if (partial) parts.push(`<span style="color:var(--muted);font-size:10px">${fmt(partial.realized)} realized</span>`);
+    if (partial) parts.push(`<span class="cell-sub">${fmt(partial.realized)} realized</span>`);
     pnlCell = parts.length ? parts.join('<br>') : '—';
   }
 
-  return `<tr>
-    <td class="mono" style="color:var(--muted)">${esc(t.date)}</td>
-    <td style="font-weight:600"><span class="trade-link" data-action="open-trade-detail" data-id="${safeId}" title="Open trade details">${safeSymbol}</span></td>
-    <td><span style="font-size:10px;color:var(--muted)">${safeType}</span></td>
+  return `<tr${t.status === 'Open' ? ' class="is-open"' : ''}>
+    <td class="mono">${esc(t.date)}</td>
+    <td><div class="sym-cell"><span class="sym-ico" aria-hidden="true">${esc(ticker.slice(0, 3))}</span><span class="trade-link" data-action="open-trade-detail" data-id="${safeId}" title="Open trade details">${safeSymbol}</span></div></td>
+    <td class="muted">${safeType}</td>
     <td><span class="badge ${safeDir === 'Long' ? 'badge-long' : 'badge-short'}">${safeDir}</span></td>
     <td class="mono">${fmtPx(t.entry)}</td>
     <td class="mono" ${fillsTitle ? `title="${fillsTitle}" style="cursor:help"` : ''}>${exitCell}</td>
-    <td class="mono ${pnl > 0 ? 'green' : pnl < 0 ? 'red' : ''}"><span class="balance-val">${pnlCell}</span></td>
+    <td class="mono ${t.exit == null ? '' : pnl > 0 ? 'green' : pnl < 0 ? 'red' : ''}"><span class="balance-val">${pnlCell}</span></td>
     <td class="mono ${rr != null && rr > 0 ? 'green' : rr != null && rr < 0 ? 'red' : ''}">${rr != null ? rr.toFixed(2) + 'R' : '—'}</td>
     <td><span class="badge ${safeStatus === 'Win' ? 'badge-win' : safeStatus === 'Loss' ? 'badge-loss' : safeStatus === 'Breakeven' ? 'badge-breakeven' : 'badge-open'}">${safeStatus}</span></td>
-    ${showNotes ? `<td style="max-width:120px">${tagsHtml}</td>` : ''}
-    ${showNotes ? `<td style="color:var(--muted);font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis">${safeNotes}</td>` : ''}
-    ${showActions ? `<td style="white-space:nowrap">
-      ${safeStatus === 'Open' ? `<button class="btn-close-mini" data-action="open-close-trade" data-id="${safeId}">${partial ? 'Close rest' : 'Close'}</button>` : ''}
-      <button class="icon-btn-edit" data-action="open-edit-trade" data-id="${safeId}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:4px">✎</button>
-      <button class="icon-btn-delete" data-action="delete-trade" data-id="${safeId}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 5px;border-radius:4px">✕</button>
-    </td>` : ''}
+    ${showNotes ? `<td>${tagsHtml}</td>` : ''}
+    ${showNotes ? `<td class="cell-note"${t.notes ? ` title="${safeNotes}"` : ''}>${safeNotes}</td>` : ''}
+    ${showActions ? `<td><div class="row-actions">
+      ${safeStatus === 'Open' ? actionBtn('open-close-trade', t.id, { icon: 'check', label: partial ? 'Close rest' : 'Close' }) : ''}
+      ${actionBtn('open-edit-trade', t.id, { icon: 'edit', title: `Edit ${t.symbol}` })}
+      ${actionBtn('delete-trade', t.id, { icon: 'trash', title: `Delete ${t.symbol}`, variant: 'danger' })}
+    </div></td>` : ''}
   </tr>`;
 }
 
@@ -143,10 +145,10 @@ function renderBreakevenTrades() {
     return `<tr>
     <td class="mono" style="color:var(--muted)">${esc(t.date)}</td>
     <td style="font-weight:600">${safeSymbol}</td>
-    <td class="col-type">${safeType}</td>
+    <td class="opt">${safeType}</td>
     <td><span class="badge ${t.dir === 'Long' ? 'badge-long' : 'badge-short'}">${safeDir}</span></td>
-    <td class="mono">${fmtPx(t.entry)}</td>
-    <td class="mono">${fmtPx(t.exit)}</td>
+    <td class="mono opt">${fmtPx(t.entry)}</td>
+    <td class="mono opt">${fmtPx(t.exit)}</td>
     <td class="mono" style="color:var(--muted)">$${t.pnl.toFixed(2)}</td>
   </tr>`;
   }).join('');
@@ -156,7 +158,7 @@ function renderTradingBalance() {
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
   set('tl-balance', `<span class="balance-val">${fmtMoney(tradingBalance)}</span>`);
   const el = document.getElementById('tl-balance');
-  if (el) el.className = 'stat-val ' + (tradingBalance >= 0 ? 'green' : 'red');
+  if (el) el.className = 'stat-val' + (tradingBalance < 0 ? ' red' : '');
 }
 
 // Sortable columns: click a header (data-sort) to sort, again to flip
@@ -195,8 +197,8 @@ function renderTrades() {
   });
   allBody.innerHTML = allTrades.length === 0
     ? `<tr><td colspan="13">${TRADES.length === 0
-        ? emptyState('⇄', 'No trades yet', 'Log your first trade, import a CSV, or sync Bybit.', '<button class="btn btn-primary btn-sm" data-action="open-add-trade">+ Log trade</button> <button class="btn btn-ghost btn-sm" data-action="open-import">Import CSV</button>')
-        : emptyState('⌕', 'No trades match', 'Try clearing the filters or widening the date range.', '<button class="btn btn-ghost btn-sm" data-action="tl-clear-filters">Clear filters</button>')}</td></tr>`
+        ? emptyState('trades', 'No trades yet', 'Log your first trade, import a CSV, or sync an exchange.', '<button class="btn btn-primary btn-sm" data-action="open-add-trade">Log trade</button> <button class="btn btn-ghost btn-sm" data-action="open-import">Import CSV</button>')
+        : emptyState('search', 'No trades match', 'Try clearing the filters or widening the date range.', '<button class="btn btn-ghost btn-sm" data-action="tl-clear-filters">Clear filters</button>')}</td></tr>`
     : pageTrades.map(t => tradeRow(t, true, true)).join('');
 }
 
@@ -223,9 +225,9 @@ function paginateTradeLog(list) {
   const start = (TL_PAGE - 1) * TL_PAGE_SIZE;
   setHtml('tl-pager', list.length <= TL_PAGE_SIZE ? `<span>${list.length} trade${list.length !== 1 ? 's' : ''}</span>` : `
     <span>${start + 1}–${Math.min(start + TL_PAGE_SIZE, list.length)} of ${list.length}</span>
-    <button class="filter-btn" data-action="tl-page" data-dir="-1" ${TL_PAGE === 1 ? 'disabled' : ''}>‹ Prev</button>
+    <button class="filter-btn" data-action="tl-page" data-dir="-1" ${TL_PAGE === 1 ? 'disabled' : ''}>Previous</button>
     <span>Page ${TL_PAGE} / ${pages}</span>
-    <button class="filter-btn" data-action="tl-page" data-dir="1" ${TL_PAGE === pages ? 'disabled' : ''}>Next ›</button>`);
+    <button class="filter-btn" data-action="tl-page" data-dir="1" ${TL_PAGE === pages ? 'disabled' : ''}>Next</button>`);
   return list.slice(start, start + TL_PAGE_SIZE);
 }
 
@@ -270,7 +272,8 @@ function renderOpenPnl() {
   const priced = open.map(t => unrealizedPnl(t)).filter(v => v != null);
   const total = sum(priced);
   setHtml('tl-open-pnl', priced.length ? bv(fmt(total)) : '—');
-  setValClass('tl-open-pnl', total >= 0);
+  const el = document.getElementById('tl-open-pnl');
+  if (el) el.className = 'stat-val' + (!priced.length ? '' : total >= 0 ? ' green' : ' red'); // no prices → a plain dash
   setText('tl-open-pnl-sub', open.length
     ? `${open.length} open · ${priced.length} with live price${priced.length < open.length ? ' (crypto only)' : ''}`
     : 'No open trades');

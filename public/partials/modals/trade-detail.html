@@ -1,11 +1,16 @@
 <!-- TRADE DETAIL PANEL -->
 <div class="modal-overlay" id="trade-detail-modal">
-  <div class="modal" style="width:640px">
-    <div class="modal-title" id="td-title"></div>
+  <div class="modal form-modal detail" role="dialog" aria-modal="true" aria-labelledby="td-title">
+    <div class="modal-head">
+      <div class="modal-title" id="td-title"></div>
+      <button type="button" class="modal-x" data-action="close-modal" data-modal="trade-detail-modal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
     <div class="detail-grid" id="td-grid"></div>
-    <div id="td-tags" style="margin-top:14px"></div>
-    <div id="td-fills" style="margin-top:14px"></div>
-    <div id="td-notes" style="margin-top:14px"></div>
-    <div class="modal-actions" id="td-actions"></div>
+    <div id="td-tags"></div>
+    <div id="td-fills"></div>
+    <div id="td-notes"></div>
+    </div>
+    <div class="modal-foot" id="td-actions"></div>
   </div>
 </div>

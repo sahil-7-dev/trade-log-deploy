@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 registerPage('investing', {
-  title: 'Portfolio', subtitle: 'Long-term holdings, cash and allocation', icon: '◆', section: 'Investing', order: 10,
+  title: 'Portfolio', subtitle: 'Long-term holdings, cash and allocation', icon: 'portfolio', section: 'Investing', order: 10, path: 'portfolio',
   render: renderPortfolioPage,
 });
 
@@ -40,7 +40,7 @@ function renderAllocation() {
   const top = parts.slice(0, 6).map((p, i) => ({ ...p, color: CHART.series[i] }));
   const rest = sum(parts.slice(6), p => p.value);
   if (rest > 0) top.push({ label: 'Other', value: rest, color: CHART.other });
-  if (cashBalance > 0) top.push({ label: 'Cash', value: cashBalance, color: '#3d4252' });
+  if (cashBalance > 0) top.push({ label: 'Cash', value: cashBalance, color: CHART.other });
   donutChart('allocChart', top);
 
   const types = ['Crypto', 'Stocks', 'ETF', 'Other'];
@@ -50,7 +50,7 @@ function renderAllocation() {
   setHtml('alloc-types', total ? rows.map(r => `<div class="alloc-row"><span>${r.label}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${r.value / total * 100}%;background:${CHART.series[0]}"></div></div>
       <span class="num" style="text-align:right">${(r.value / total * 100).toFixed(1)}%</span></div>`).join('')
-    : emptyState('◆', 'Nothing invested yet', 'Add a holding or deposit cash to see your allocation.'));
+    : emptyState('portfolio', 'Nothing invested yet', 'Add a holding or deposit cash to see your allocation.'));
 
   const rets = HOLDINGS.map(h => ({ s: h.symbol, v: round2((h.curPrice - h.buyPrice) / h.buyPrice * 100) })).sort((a, b) => b.v - a.v);
   barChart('holdingRetChart', rets.map(r => r.s), rets.map(r => r.v), {
@@ -67,7 +67,7 @@ function renderInvestingStats() {
 
   set('inv-cash', `<span class="balance-val">${fmtMoney(cashBalance)}</span>`);
   const cashEl = document.getElementById('inv-cash');
-  if (cashEl) cashEl.className = 'stat-val ' + (cashBalance >= 0 ? 'green' : 'red');
+  if (cashEl) cashEl.className = 'stat-val' + (cashBalance < 0 ? ' red' : '');
 
   set('inv-realized', `<span class="balance-val">${fmt(totalRealized)}</span>`);
   const realizedEl = document.getElementById('inv-realized');
@@ -76,7 +76,7 @@ function renderInvestingStats() {
 
   set('inv-total-equity', `<span class="balance-val">${fmtMoney(totalEquity)}</span>`);
   const eqEl = document.getElementById('inv-total-equity');
-  if (eqEl) eqEl.className = 'stat-val ' + (totalEquity >= 0 ? 'green' : 'red');
+  if (eqEl) eqEl.className = 'stat-val' + (totalEquity < 0 ? ' red' : '');
 }
 
 
@@ -88,11 +88,11 @@ function renderHoldings() {
   // it's the cash balance rendered as a holdings-list entry for a true picture
   // of the portfolio. Always shown, even at $0, so "+ Deposit" is discoverable.
   const usdRow = `<div class="holding-row">
-    <div class="holding-icon" style="background:#00D4AA22;color:#00D4AA">USD</div>
+    <div class="holding-icon">USD</div>
     <div class="holding-info">
-      <div class="holding-name" style="display:flex;align-items:center;gap:4px">
+      <div class="holding-name">
         US Dollar
-        <span style="font-size:10px;color:var(--muted);font-weight:400">Cash</span>
+        <span class="holding-type">Cash</span>
       </div>
       <div class="holding-qty">Available cash balance</div>
     </div>
@@ -100,11 +100,13 @@ function renderHoldings() {
       <div class="holding-val"><span class="balance-val">${fmtMoney(cashBalance)}</span></div>
       <div class="holding-ret" style="color:var(--muted)">—</div>
     </div>
-    <button class="btn btn-ghost" data-action="open-deposit-cash" style="font-size:10px;padding:3px 10px;margin-left:4px;text-transform:none;letter-spacing:normal">± Funds</button>
+    <div class="holding-actions row-actions">
+      <button type="button" class="act-btn" data-action="open-deposit-cash" title="Deposit or withdraw cash">${icon('plus')}<span>Add funds</span></button>
+    </div>
   </div>`;
 
   if (HOLDINGS.length === 0) {
-    list.innerHTML = usdRow + `<div style="text-align:center;padding:32px;color:var(--muted)">No holdings yet — click "+ Add Investment"</div>`;
+    list.innerHTML = usdRow + `<div style="text-align:center;padding:32px;color:var(--muted)">No holdings yet. Use “Add investment” to record your first.</div>`;
     return;
   }
   list.innerHTML = usdRow + HOLDINGS.map(h => {
@@ -118,35 +120,26 @@ function renderHoldings() {
     const liveData = livePrices[sym];
     const change24h = liveData ? liveData.change24h : null;
     const change24hStr = change24h != null
-      ? `<span style="font-family:var(--mono);font-size:10px;color:${change24h >= 0 ? 'var(--green)' : 'var(--red)'}">
-           ${change24h >= 0 ? '▲' : '▼'} ${Math.abs(change24h).toFixed(2)}% 24h
-         </span>`
+      ? `<span class="${change24h >= 0 ? 'green' : 'red'}">${change24h >= 0 ? '+' : '−'}${Math.abs(change24h).toFixed(2)}% 24h</span>`
       : '';
 
-    const liveBadge = h.livePrice
-      ? `<span style="font-size:8px;font-family:var(--mono);color:var(--green);background:var(--green-dim);padding:2px 5px;border-radius:3px;margin-left:4px;letter-spacing:0.3px">LIVE</span>`
-      : `<span style="font-size:8px;font-family:var(--mono);color:var(--muted);background:var(--faint);padding:2px 5px;border-radius:3px;margin-left:4px">MANUAL</span>`;
-
-    const curPriceStr = h.livePrice
-      ? `<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">@ ${fmtPrice(h.curPrice)}</span>`
-      : '';
+    const liveBadge = `<span class="badge${h.livePrice ? '' : ' opt'}">${h.livePrice ? 'Live price' : 'Manual price'}</span>`;
 
     const safeSym    = esc(sym.slice(0, 3));
     const safeSymbol = esc(h.symbol);
     const safeType   = esc(h.type);
-    const safeId     = esc(h.id);
 
     return `<div class="holding-row">
-      <div class="holding-icon" style="background:${h.color}22;color:${h.color}">${safeSym}</div>
+      <div class="holding-icon">${safeSym}</div>
       <div class="holding-info">
-        <div class="holding-name" style="display:flex;align-items:center;gap:4px">
+        <div class="holding-name">
           ${safeSymbol}
-          <span style="font-size:10px;color:var(--muted);font-weight:400">${safeType}</span>
+          <span class="holding-type">${safeType}</span>
           ${liveBadge}
         </div>
-        <div class="holding-qty" style="display:flex;align-items:center;gap:8px">
-          ${h.qty} units · Avg <span class="balance-val">${fmtPrice(h.buyPrice)}</span>
-          ${h.livePrice ? `<span class="balance-val" style="font-family:var(--mono);font-size:10px;color:var(--muted)">@ ${fmtVal(h.curPrice)}</span>` : ''}
+        <div class="holding-qty">
+          <span>${h.qty} units, avg <span class="balance-val">${fmtPrice(h.buyPrice)}</span></span>
+          ${h.livePrice ? `<span class="balance-val">now ${fmtVal(h.curPrice)}</span>` : ''}
           ${change24hStr}
         </div>
       </div>
@@ -154,10 +147,12 @@ function renderHoldings() {
         <div class="holding-val"><span class="balance-val">${fmtVal(val)}</span></div>
         <div class="holding-ret ${pnl >= 0 ? 'green' : 'red'}"><span class="balance-val">${fmt(pnl)}</span> (${pnl >= 0 ? '+' : ''}${pct}%)</div>
       </div>
-      <button class="btn-close-mini" data-action="open-buy-more" data-id="${safeId}" title="Buy more" style="border:none;cursor:pointer;font-size:10px;padding:3px 8px;border-radius:4px;font-family:var(--mono);font-weight:600;margin-left:4px">+ Buy</button>
-      <button class="btn-close-position" data-action="open-close-position" data-id="${safeId}" style="border:1px solid var(--green);cursor:pointer;font-size:10px;padding:3px 8px;border-radius:4px;font-family:var(--mono);font-weight:600;margin-left:4px">Close</button>
-      <button class="icon-btn-edit" data-action="open-edit-investment" data-id="${safeId}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 8px;border-radius:4px">✎</button>
-      <button class="icon-btn-delete" data-action="delete-holding" data-id="${safeId}" style="background:none;border:none;cursor:pointer;font-size:12px;padding:2px 8px;margin-left:2px;border-radius:4px">✕</button>
+      <div class="holding-actions row-actions">
+        ${actionBtn('open-buy-more', h.id, { icon: 'plus', label: 'Buy', title: `Buy more ${h.symbol}` })}
+        ${actionBtn('open-close-position', h.id, { label: 'Sell', title: `Sell ${h.symbol} (close all or part)` })}
+        ${actionBtn('open-edit-investment', h.id, { icon: 'edit', title: `Edit ${h.symbol}` })}
+        ${actionBtn('delete-holding', h.id, { icon: 'trash', title: `Delete ${h.symbol}`, variant: 'danger' })}
+      </div>
     </div>`;
   }).join('');
 }

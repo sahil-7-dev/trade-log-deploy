@@ -1,11 +1,12 @@
-// Bybit sync engine tests: simulates Bybit + Supabase in memory and runs
-// syncBybitPositions through open → partial close → full close, scale-ins,
-// orphaned rows, re-syncs and timezone dates. Run: npm test
+// Bybit sync tests: simulates Bybit + Supabase in memory and runs the sync
+// engine with the Bybit adapter through open → partial close → full close,
+// scale-ins, orphaned rows, re-syncs and timezone dates. Run: npm test
 const assert = require('assert');
 process.env.BYBIT_API_KEY = 'k';
 process.env.BYBIT_API_SECRET = 's';
-const path = require('path');
-const { syncBybitPositions } = require(process.argv[2] || path.join(__dirname, '..', 'api', '_bybit-shared.js'));
+const { syncExchange } = require('../api/_exchange-engine');
+const bybitAdapter = require('../api/_exchange-bybit');
+const syncBybitPositions = (dbFetch, userId, opts) => syncExchange(bybitAdapter, dbFetch, userId, opts);
 
 let bybit = { open: [], closed: [] };
 global.fetch = async (url) => {

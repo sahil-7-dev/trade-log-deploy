@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeLog — Journal</title>
+<meta name="description" content="Your TradeLog trading journal: trades, performance, risk, portfolio and net worth.">
+<!-- The app is private to each account: keep it out of search results (the landing page at / is what ranks) -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<!-- Sets data-theme before anything paints, so there is no flash of the wrong theme -->
+<script src="js/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<!-- Styles: tokens → base → layout → components → charts → pages; print last -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+
+<!-- Icon set: use with <svg class="ico"><use href="#i-name"/></svg> or icon('name') (js/core/components.js) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-overview" viewBox="0 0 16 16"><path d="M2.5 2.5H7v5H2.5zM9 2.5h4.5v3H9zM9 7.5h4.5v6H9zM2.5 9.5H7v4H2.5z"/></symbol>
+<symbol id="i-trades" viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></symbol>
+<symbol id="i-performance" viewBox="0 0 16 16"><path d="M3 13.5V8M8 13.5v-11M13 13.5V6"/></symbol>
+<symbol id="i-insights" viewBox="0 0 16 16"><path d="M6.2 13.8h3.6M6.2 11.5c0-1.3-1.7-2-1.7-4.2a3.5 3.5 0 0 1 7 0c0 2.2-1.7 2.9-1.7 4.2z"/></symbol>
+<symbol id="i-risk" viewBox="0 0 16 16"><path d="M8 1.8l5 1.9v3.8c0 3.2-2.1 5.5-5 6.7-2.9-1.2-5-3.5-5-6.7V3.7zM8 5.2v3.1M8 10.6h.01"/></symbol>
+<symbol id="i-portfolio" viewBox="0 0 16 16"><path d="M8 2l6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></symbol>
+<symbol id="i-equity" viewBox="0 0 16 16"><path d="M2 11.5l4-4 2.8 2.8L14 5M10.5 5H14v3.5"/></symbol>
+<symbol id="i-networth" viewBox="0 0 16 16"><path d="M2.5 6.3L8 2.8l5.5 3.5zM4 6.5v5M8 6.5v5M12 6.5v5M2.5 13.5h11"/></symbol>
+<symbol id="i-money" viewBox="0 0 16 16"><path d="M11.5 4.5V3H4a1.5 1.5 0 0 0 0 3h8.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H4a1.5 1.5 0 0 1-1.5-1.5V4.5M10.8 9.7h.01"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 16 16"><path d="M3.5 3h9a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2.5 6.5h11M5.5 1.5v3M10.5 1.5v3"/></symbol>
+<symbol id="i-yearly" viewBox="0 0 16 16"><path d="M2.6 9.2A5.5 5.5 0 1 0 3.9 4.4M3.4 2v2.8h2.8M8 5v3.2l2.2 1.3"/></symbol>
+<symbol id="i-query" viewBox="0 0 16 16"><path d="M2 3h12L9.5 8.5v4l-3 1.2V8.5z"/></symbol>
+<symbol id="i-settings" viewBox="0 0 16 16"><path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></symbol>
+<symbol id="i-database" viewBox="0 0 16 16"><ellipse cx="8" cy="3.8" rx="5" ry="1.8"/><path d="M3 3.8v8.4c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V3.8M3 8c0 1 2.2 1.8 5 1.8S13 9 13 8"/></symbol>
+<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+<symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+<symbol id="i-transfer" viewBox="0 0 16 16"><path d="M2.5 5h10.5M10.3 2.3L13 5l-2.7 2.7M13.5 11H3M5.7 8.3L3 11l2.7 2.7"/></symbol>
+<symbol id="i-calc" viewBox="0 0 16 16"><path d="M4 1.8h8a1 1 0 0 1 1 1v10.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.8a1 1 0 0 1 1-1zM5.5 4.6h5M5.5 8h.01M8 8h.01M10.5 8h.01M5.5 11h.01M8 11h.01M10.5 11h.01"/></symbol>
+<symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 10.5v-8M5 5.5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></symbol>
+<symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.5v8M5 7.5l3 3 3-3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></symbol>
+<symbol id="i-report" viewBox="0 0 16 16"><path d="M4 1.8h5.5L13 5.3v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.8a1 1 0 0 1 1-1zM9.5 1.8v3.5H13M5.5 8.5h5M5.5 11h3"/></symbol>
+<symbol id="i-edit" viewBox="0 0 16 16"><path d="M11.5 2.5l2 2L6 12l-3 1 1-3z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v5M9.2 6.5v5"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></symbol>
+<symbol id="i-undo" viewBox="0 0 16 16"><path d="M5.5 3l-3 3 3 3M2.5 6h7a4 4 0 0 1 0 8H6"/></symbol>
+<symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4l3.1 3.1"/></symbol>
+<symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M6.3 3.7A6.6 6.6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a12 12 0 0 1-1.8 2.3M9.9 12.2a6 6 0 0 1-1.9.3C4 12.5 1.5 8 1.5 8a12 12 0 0 1 2.8-3.1M2.5 2.5l11 11"/></symbol>
+<symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/></symbol>
+<symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></symbol>
+<symbol id="i-down" viewBox="0 0 16 16"><path d="M4.5 6.5L8 10l3.5-3.5"/></symbol>
+<symbol id="i-up" viewBox="0 0 16 16"><path d="M4.5 9.5L8 6l3.5 3.5"/></symbol>
+<symbol id="i-left" viewBox="0 0 16 16"><path d="M9.5 4.5L6 8l3.5 3.5"/></symbol>
+<symbol id="i-right" viewBox="0 0 16 16"><path d="M6.5 4.5L10 8l-3.5 3.5"/></symbol>
+<symbol id="i-sync" viewBox="0 0 16 16"><path d="M13.4 7A5.5 5.5 0 0 0 3.7 4.6L2.5 6M2.5 2.8V6h3.2M2.6 9a5.5 5.5 0 0 0 9.7 2.4l1.2-1.4M13.5 13.2V10h-3.2"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 16 16"><path d="M2.5 4h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4.5 6.8h.01M7 6.8h.01M9.5 6.8h.01M12 6.8h.01M5.5 9.5h5"/></symbol>
+<symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.4" r="2.8"/><path d="M2.8 13.8c.6-2.6 2.6-4 5.2-4s4.6 1.4 5.2 4"/></symbol>
+<symbol id="i-table" viewBox="0 0 16 16"><path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M2.5 9.5h11M6.5 3.5v9"/></symbol>
+<symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.4v3.4M8 5.1h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.2l6.2 11H1.8zM8 6.5v3M8 11.3h.01"/></symbol>
+<symbol id="i-camera" viewBox="0 0 16 16"><path d="M2.5 5h2.3L6 3.2h4L11.2 5h2.3a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><circle cx="8" cy="8.8" r="2.3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.7V8l2.2 1.4"/></symbol>
+<symbol id="i-currency" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M10 6c-.3-.8-1-1.2-2-1.2s-1.9.5-1.9 1.5c0 2.1 4 1 4 3.3 0 1-.9 1.6-2.1 1.6S6.2 10.7 6 9.8M8 3.8v8.4"/></symbol>
+</svg>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-card">
+    <a class="brand auth-brand" href="./" data-home><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="20" height="20"><path d="M12 46 L25 32 L33 38 L52 18" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">Trade<span>Log</span></span></a>
+    <div id="auth-signin-panel" class="auth-panel" style="display:flex">
+      <div>
+        <h1 class="auth-title">Sign in</h1>
+        <p class="auth-sub" style="margin-bottom:4px">Your personal trading journal.</p>
+      </div>
+      <div>
+        <label class="auth-label" for="auth-email">Email</label>
+        <input id="auth-email" type="email" placeholder="you@email.com" class="form-input" autocomplete="email">
+      </div>
+      <div>
+        <div class="auth-label">
+          <label for="auth-pass">Password</label>
+          <button class="link-btn" data-action="forgot-password">Forgot password?</button>
+        </div>
+        <input id="auth-pass" type="password" placeholder="••••••••" class="form-input" autocomplete="current-password">
+      </div>
+      <div id="auth-msg" class="auth-msg"></div>
+      <button class="btn btn-primary btn-wide" data-action="sign-in">Sign in</button>
+      <button class="btn btn-ghost btn-wide" data-action="sign-up">Create account</button>
+      <button id="back-to-demo-btn" class="auth-back" data-action="back-to-demo" style="display:none">← Back to demo</button>
+    </div>
+    <!-- Shown when arriving from a password-reset email link -->
+    <div id="auth-reset-panel" class="auth-panel" style="display:none">
+      <div>
+        <h1 class="auth-title">Choose a new password</h1>
+        <p class="auth-sub" style="margin-bottom:4px">Set a new password for your account.</p>
+      </div>
+      <div>
+        <label class="auth-label" for="auth-new-pass">New password</label>
+        <input id="auth-new-pass" type="password" placeholder="At least 6 characters" class="form-input" autocomplete="new-password">
+      </div>
+      <div>
+        <label class="auth-label" for="auth-new-pass2">Repeat new password</label>
+        <input id="auth-new-pass2" type="password" placeholder="••••••••" class="form-input" autocomplete="new-password">
+      </div>
+      <div id="auth-reset-msg" class="auth-msg"></div>
+      <button class="btn btn-primary btn-wide" data-action="submit-new-password">Save new password</button>
+    </div>
+    <a class="auth-home" href="./" data-home>← About TradeLog</a>
+  </div>
+</div>
+
+<!-- LOADING BAR -->
+<div id="loading-bar" style="display:none"></div>
+
+<div id="app-shell" style="display:none" class="app">
+  <a class="skip-link" href="#page-root">Skip to content</a>
+
+  <!-- HEADER — the sidebar on desktop, a top bar + drawer on tablet / phone.
+       The menu is generated from the page registry (js/core/router.js) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="icon-btn hamburger-btn" data-action="toggle-sidebar" aria-label="Open menu" aria-controls="nav" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="/app" data-action="show-page" data-page="dashboard" aria-label="TradeLog overview">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="20" height="20"><path d="M12 46 L25 32 L33 38 L52 18" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text">Trade<span>Log</span></span>
+      </a>
+      <div class="header-actions">
+        <div class="new-group">
+          <button class="btn btn-primary" data-action="open-add-trade"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Log trade</button>
+          <div class="menu-wrap">
+            <button class="btn btn-primary new-more" data-action="toggle-menu" aria-haspopup="menu" aria-label="More to add" title="Investment, deposit, import…"><svg class="ico on-phone" aria-hidden="true"><use href="#i-plus"/></svg><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+            <div class="menu" role="menu">
+              <button class="menu-item" data-action="open-add-trade" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-trades"/></svg>Log trade<kbd>N</kbd></button>
+              <button class="menu-item" data-action="open-add-investment" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Add investment<kbd>I</kbd></button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="deposit" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Deposit<kbd>D</kbd></button>
+              <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="withdraw_bank" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg>Withdraw<kbd>W</kbd></button>
+              <button class="menu-item" data-action="open-funds" data-account="trading" data-kind="transfer" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-transfer"/></svg>Transfer</button>
+              <div class="menu-sep"></div>
+              <button class="menu-item" data-action="open-calculator" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-calc"/></svg>Position calculator<kbd>C</kbd></button>
+              <button class="menu-item" data-action="open-import" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Import CSV</button>
+              <button class="menu-item" data-action="export-csv" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>Export CSV</button>
+              <button class="menu-item" data-action="open-report" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-report"/></svg>Monthly report</button>
+            </div>
+          </div>
+        </div>
+        <button class="search-btn" data-action="open-command-palette" title="Search pages, actions and trades (Ctrl+K)" aria-label="Search">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="search-label">Search</span></span><kbd>Ctrl K</kbd>
+        </button>
+      </div>
+      <nav class="mainnav" id="nav" aria-label="Main navigation"></nav>
+    </div>
+  </header>
+  <div class="sidebar-backdrop" data-action="toggle-sidebar"></div>
+
+  <div class="workspace">
+  <!-- SUMMARY STRIP — account figures, filled by renderShared() (js/core/router.js) -->
+  <div class="statusbar">
+    <div class="container statusbar-inner">
+      <dl class="ticker" aria-label="Account summary">
+        <div class="tick tick-link" data-action="show-page" data-page="networth" title="Open Net Worth">
+          <dt class="total-equity-label">Net worth</dt>
+          <dd><span class="balance-val" id="sidebar-equity">—</span><span class="tick-sub" id="sidebar-change">Loading…</span></dd>
+        </div>
+        <div class="tick"><dt>Today</dt><dd id="tick-today">—</dd></div>
+        <div class="tick tick-link" data-action="show-page" data-page="trades" title="Open the Trade Log"><dt>Open trades</dt><dd id="tick-open">—</dd></div>
+        <div class="tick"><dt>Win rate</dt><dd id="tick-winrate">—</dd></div>
+        <div class="tick"><dt>Closed trades</dt><dd id="tick-trades">—</dd></div>
+      </dl>
+      <div class="statusbar-tools" id="account-tools">
+        <div class="currency-toggle" role="group" aria-label="Currency">
+          <button class="active" data-action="set-currency" data-currency="USD">USD</button>
+          <button data-action="set-currency" data-currency="INR">INR</button>
+        </div>
+        <button id="hide-balance-btn" class="icon-btn" data-action="toggle-balance" title="Hide/show balances (H)" aria-label="Hide or show balances"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button>
+        <button class="icon-btn theme-btn" data-action="toggle-theme" title="Light / dark theme (L)" aria-label="Switch light or dark theme"><svg class="ico i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ico i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <button class="icon-btn summary-toggle" id="summary-toggle" data-action="toggle-summary" title="Hide the summary bar (B)" aria-label="Hide the summary bar" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></button>
+        <div class="menu-wrap">
+          <button class="profile-btn" data-action="toggle-menu" aria-haspopup="menu" aria-label="Account menu">
+            <span class="avatar" id="header-avatar" aria-hidden="true">?</span>
+            <span id="sidebar-name"></span><svg class="ico caret" aria-hidden="true"><use href="#i-down"/></svg>
+          </button>
+          <div class="menu" role="menu">
+            <div class="menu-head"><div id="user-email"></div></div>
+            <button class="menu-item" data-action="open-profile-modal" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Edit profile</button>
+            <button class="menu-item" data-action="show-page" data-page="settings" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+            <button class="menu-item" data-action="open-shortcuts" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts<kbd>?</kbd></button>
+            <!-- phone only: these two sit in the strip on wider screens -->
+            <button class="menu-item menu-row" data-action="toggle-theme" role="menuitem" style="justify-content:flex-start"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg>Light / dark theme</button>
+            <div class="menu-row"><span>Currency</span>
+              <div class="segmented" role="group" aria-label="Currency"><button class="active" data-action="set-currency" data-currency="USD">USD</button><button data-action="set-currency" data-currency="INR">INR</button></div>
+            </div>
+            <div class="menu-sep"></div>
+            <button class="menu-item btn-signout" data-action="sign-out" role="menuitem">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="demo-banner" class="app-banner info" style="display:none">
+    <span>You're viewing <strong style="color:var(--text)">demo data</strong> — nothing here is saved. Sign in to track your own trades.</span>
+    <button class="btn btn-primary btn-sm" data-action="show-auth-from-demo">Sign in</button>
+  </div>
+  <!-- Shown until sql/migrations/2026-10-26-features.sql has been run -->
+  <div id="migration-banner" class="app-banner warn" style="display:none">
+    <span><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg><strong>Database update needed.</strong> Run <code>sql/migrations/2026-10-26-features.sql</code> in Supabase → SQL Editor to turn on funds history, fees, goals, journaling and more. Everything else keeps working.</span>
+  </div>
+  <!-- Daily loss limit reached -->
+  <div id="risk-banner" class="app-banner danger" style="display:none">
+    <span><svg class="ico" aria-hidden="true"><use href="#i-risk"/></svg><span id="risk-banner-text"></span></span>
+    <button class="btn btn-ghost btn-sm" data-action="show-page" data-page="risk">Risk page</button>
+  </div>
+
+  <main class="main">
+    <!-- PAGE BAR — where you are, and the date range every stat and chart uses -->
+    <div class="subbar"><div class="container subbar-inner">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span id="crumb-section">Trading</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span id="page-title" aria-current="page">Overview</span>
+      </nav>
+      <div class="subbar-tools">
+        <div class="range-picker" title="Date range for stats, charts and the trade log">
+          <select class="form-select compact" id="range-select" aria-label="Date range">
+            <option value="all">All time</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 days</option>
+            <option value="month">This month</option>
+            <option value="30d">Last 30 days</option>
+            <option value="90d">Last 90 days</option>
+            <option value="ytd">Year to date</option>
+            <option value="lastyear">Last year</option>
+            <option value="custom">Custom…</option>
+          </select>
+          <span id="range-custom" style="display:none;gap:4px;align-items:center">
+            <input class="form-input compact" type="date" id="range-from" aria-label="From">
+            <span style="color:var(--muted)">→</span>
+            <input class="form-input compact" type="date" id="range-to" aria-label="To">
+          </span>
+        </div>
+        <button class="btn btn-ghost btn-sm sync-btn" data-action="sync-exchanges" title="Sync your exchanges now (S)"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg>Sync</button>
+        <span class="last-sync" id="last-sync-label"></span>
+      </div>
+    </div></div>
+
+    <!-- Pages are loaded from /pages/<id>.html; each has its own URL (/app/<path>) -->
+    <div class="content container" id="page-root"></div>
+  </main>
+
+  <footer class="container app-footer">
+    <span>TradeLog · your data lives in your own Supabase project</span>
+    <span>Prices: CoinGecko · FX: ECB via Frankfurter · <button class="link-btn" data-action="open-shortcuts">Keyboard shortcuts</button></span>
+  </footer>
+  </div><!-- /workspace -->
+
+  <!-- PHONE TAB BAR — the everyday pages and "log a trade" within thumb reach -->
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a class="tab-item" href="/app" data-action="show-page" data-page="dashboard"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+    <a class="tab-item" href="/app/trades" data-action="show-page" data-page="trades"><svg class="ico" aria-hidden="true"><use href="#i-trades"/></svg>Trades</a>
+    <button class="tab-item tab-add" data-action="open-add-trade" aria-label="Log trade"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <a class="tab-item" href="/app/portfolio" data-action="show-page" data-page="investing"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Portfolio</a>
+    <button class="tab-item" data-action="toggle-sidebar" aria-controls="nav"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
+  </nav>
+</div>
+
+<!-- Modals are loaded from /partials/modals/<name>.html -->
+<div id="modal-root"></div>
+
+<!-- Command palette (Ctrl/⌘ + K) -->
+<div class="cmdk-overlay" id="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="cmdk">
+    <input class="cmdk-input" id="cmdk-input" placeholder="Search pages, actions, trades…" autocomplete="off" spellcheck="false">
+    <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+    <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span><span style="margin-left:auto"><kbd>?</kbd> all shortcuts</span></div>
+  </div>
+</div>
+
+<!-- Printable monthly report (only visible when printing) -->
+<div id="report-view"></div>
+
+<!-- integrity: the browser refuses the file if the CDN ever serves anything else -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/config.js"></script>
+<!-- Load order: core → features → pages → events → init. Everything before
+     init.js only defines things; init.js loads the HTML partials and starts the app. -->
+<!-- core: shared state & services -->
+<script src="js/core/ui.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/demo.js"></script>
+<script src="js/core/helpers.js"></script>
+<script src="js/core/components.js"></script>
+<script src="js/core/auth.js"></script>
+<script src="js/core/api.js"></script>
+<script src="js/core/data.js"></script>
+<script src="js/core/prices.js"></script>
+<script src="js/core/trade-model.js"></script>
+<script src="js/core/stats.js"></script>
+<script src="js/core/balances.js"></script>
+<script src="js/core/charts.js"></script>
+<script src="js/core/range.js"></script>
+<script src="js/core/router.js"></script>
+<!-- features: things you can do -->
+<script src="js/features/appearance.js"></script>
+<script src="js/features/form-ui.js"></script>
+<script src="js/features/fees.js"></script>
+<script src="js/features/trade-form.js"></script>
+<script src="js/features/trade-detail.js"></script>
+<script src="js/features/calculator.js"></script>
+<script src="js/features/csv-export.js"></script>
+<script src="js/features/csv-import.js"></script>
+<script src="js/features/exchange-sync.js"></script>
+<script src="js/features/investments.js"></script>
+<script src="js/features/profile.js"></script>
+<script src="js/features/funds.js"></script>
+<script src="js/features/goals.js"></script>
+<script src="js/features/networth.js"></script>
+<script src="js/features/report.js"></script>
+<script src="js/features/backup.js"></script>
+<script src="js/features/password-reset.js"></script>
+<script src="js/features/command-palette.js"></script>
+<script src="js/features/shortcuts.js"></script>
+<!-- pages: one file per page (+ public/pages/<id>.html) -->
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/trades.js"></script>
+<script src="js/pages/analytics.js"></script>
+<script src="js/pages/insights.js"></script>
+<script src="js/pages/risk.js"></script>
+<script src="js/pages/investing.js"></script>
+<script src="js/pages/equity.js"></script>
+<script src="js/pages/networth.js"></script>
+<script src="js/pages/money.js"></script>
+<script src="js/pages/calendar.js"></script>
+<script src="js/pages/yearly.js"></script>
+<script src="js/pages/query.js"></script>
+<script src="js/pages/settings.js"></script>
+<script src="js/pages/schema.js"></script>
+<!-- wiring + start-up — always last -->
+<script src="js/core/events.js"></script>
+<script src="js/core/init.js"></script>
+</body>
+</html>
