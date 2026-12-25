@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// Bybit sync — automated path, no button click. Triggered on a schedule
+// Exchange sync (Bybit, Binance…) — automated path, no button click. Triggered on a schedule
 // (Vercel Cron and/or an external scheduler — see docs/BYBIT_INTEGRATION.md)
 // with no logged-in user attached, so it can't use a session token the way
-// api/bybit-sync.js does. Instead it uses Supabase's service_role key.
+// api/exchange-sync.js does. Instead it uses Supabase's service_role key.
 //
 // READ THIS BEFORE YOU WIRE THIS UP:
 // The service_role key bypasses Row Level Security completely — it can read
@@ -15,7 +15,7 @@
 // (that would need per-user encrypted credential storage — a materially
 // bigger feature than this).
 //
-// Required env vars (in addition to the ones api/bybit-sync.js needs):
+// Required env vars (in addition to the ones api/exchange-sync.js needs):
 //   SUPABASE_SERVICE_ROLE_KEY   — from Supabase → Settings → API. NOT the
 //                                 anon key. Treat this like a root password.
 //   TRADELOG_SYNC_USER_ID       — the one Supabase auth user_id this cron
@@ -27,7 +27,8 @@
 //                                 "anyone who found this URL."
 // ═══════════════════════════════════════════════════════════════════════════
 
-const { syncBybitPositions, normalizedSupabaseUrl } = require('./_bybit-shared');
+const { normalizedSupabaseUrl } = require('./_exchange-engine');
+const { ADAPTERS, syncExchanges } = require('./_exchanges');
 
 function makeServiceRoleDbFetch() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -53,7 +54,7 @@ function makeServiceRoleDbFetch() {
 module.exports = async function handler(req, res) {
   // Vercel sends this header automatically on every cron invocation once
   // CRON_SECRET is set as an env var. Anyone else hitting this URL won't
-  // have it, and gets rejected before touching Bybit or Supabase at all.
+  // have it, and gets rejected before touching an exchange or Supabase at all.
   // With CRON_SECRET unset, the expected header would be the literal string
   // "Bearer undefined" — which anyone can send — so refuse outright instead.
   const cronSecret = process.env.CRON_SECRET;
@@ -72,8 +73,13 @@ module.exports = async function handler(req, res) {
     // No browser here to report a timezone — optional env var, minutes east
     // of UTC (330 for IST). Defaults to UTC dates.
     const tzOffsetMinutes = parseInt(process.env.TRADELOG_TZ_OFFSET_MINUTES || '0', 10) || 0;
-    const result = await syncBybitPositions(makeServiceRoleDbFetch(), userId, { tzOffsetMinutes });
-    console.log(`[bybit-cron] imported=${result.imported} updated=${result.updated}`);
+    const dbFetch = makeServiceRoleDbFetch();
+    // Exchanges switched off under Settings → Exchanges stay off here too.
+    const settings = await dbFetch('GET', `user_settings?user_id=eq.${userId}&select=preferences`).catch(() => null);
+    const prefs = (settings && settings[0] && settings[0].preferences) || {};
+    const only = ADAPTERS.map(a => a.id).filter(id => !(prefs.exchanges && prefs.exchanges[id] && prefs.exchanges[id].sync === false));
+    const result = await syncExchanges(dbFetch, userId, { tzOffsetMinutes, only });
+    console.log(`[bybit-cron] imported=${result.imported} updated=${result.updated}`, result.exchanges.map(r => `${r.id}:${r.ok ? 'ok' : r.error}`).join(' '));
     return res.status(200).json(result);
   } catch (e) {
     console.error('[bybit-cron] Failed:', e.message);
