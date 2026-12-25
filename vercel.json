@@ -4,7 +4,29 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "regions": ["bom1"],
+  "functions": {
+    "api/*.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/keep-alive", "schedule": "0 1 * * *" },
+    { "path": "/api/keep-alive", "schedule": "0 5 * * *" },
+    { "path": "/api/keep-alive", "schedule": "0 9 * * *" },
+    { "path": "/api/keep-alive", "schedule": "0 13 * * *" },
+    { "path": "/api/keep-alive", "schedule": "0 17 * * *" },
+    { "path": "/api/keep-alive", "schedule": "0 21 * * *" }
+  ],
+  "rewrites": [
+    { "source": "/app/:dir(css|js|pages|partials)/:path*", "destination": "/:dir/:path*" },
+    { "source": "/app/:file(favicon\\.svg|site\\.webmanifest|apple-touch-icon\\.png)", "destination": "/:file" },
+    { "source": "/app/:path*", "destination": "/app.html" }
+  ],
   "headers": [
+    { "source": "/app", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/app/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/pages/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/partials/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/og-image.png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/apple-touch-icon.png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     {
       "source": "/(.*)",
       "headers": [
