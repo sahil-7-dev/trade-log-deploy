@@ -91,5 +91,10 @@ async function run({ method = 'GET', headers = {} } = {}) {
   assert.strictEqual(new Set(crons.map(c => c.schedule)).size, crons.length);
   console.log(`✓ vercel.json runs it ${crons.length} times a day, each entry once a day`);
 
+  // With cleanUrls on, Vercel serves app.html only as /app: a rewrite to
+  // "/app.html" makes every /app/<page> address a 404 when opened directly
+  if (vercel.cleanUrls) vercel.rewrites.forEach(r => assert.ok(!/\.html$/.test(r.destination), `${r.source} → ${r.destination}`));
+  console.log('✓ page addresses are written the way Vercel expects');
+
   console.log('\nALL KEEP-ALIVE TESTS PASSED');
 })().catch(e => { console.log = log; console.log('FAILED:', e.message); process.exit(1); });

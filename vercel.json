@@ -18,7 +18,7 @@
   "rewrites": [
     { "source": "/app/:dir(css|js|pages|partials)/:path*", "destination": "/:dir/:path*" },
     { "source": "/app/:file(favicon\\.svg|site\\.webmanifest|apple-touch-icon\\.png)", "destination": "/:file" },
-    { "source": "/app/:path*", "destination": "/app.html" }
+    { "source": "/app/:path*", "destination": "/app" }
   ],
   "headers": [
     { "source": "/app", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
